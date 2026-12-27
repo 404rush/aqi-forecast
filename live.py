@@ -139,7 +139,7 @@ def main():
         out.append(x[["city", "name", "target_date"]].assign(
             pm25=pm.round(1), low=np.expm1(z + lo).clip(0).round(1),
             high=np.expm1(z + hi).round(1), sub_index=sub_index(pm).round(),
-            category=category(pm), alert=np.asarray(pm) >= cut))
+            category=category(pm), early_warning=np.asarray(pm) >= cut))
     if not out:
         raise SystemExit("Nothing to forecast: no city had complete inputs.")
     res = pd.concat(out)

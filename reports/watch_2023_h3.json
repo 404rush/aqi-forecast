@@ -1,0 +1,30 @@
+{
+ "alert": {
+  "flagged": 0.1924052860851582,
+  "recall": 0.7599471830985915,
+  "precision": 0.6581033694160695,
+  "onset_recall": 0.35391280801516384,
+  "onset_precision": 0.4426756985605419
+ },
+ "alert_or_watch": {
+  "flagged": 0.20528315170360376,
+  "recall": 0.7831866197183098,
+  "precision": 0.6356816233209488,
+  "onset_recall": 0.41118331979420525,
+  "onset_precision": 0.4111276566941925
+ },
+ "watch_only": {
+  "flagged": 0.012877865618445563,
+  "recall": 0.02323943661971831,
+  "precision": 0.30068337129840544,
+  "onset_recall": 0.05727051177904143,
+  "onset_precision": 0.2854251012145749
+ },
+ "alert_or_model_watch": {
+  "flagged": 0.20849528447175816,
+  "recall": 0.7901848591549295,
+  "precision": 0.6314808301090398,
+  "onset_recall": 0.42093149201191443,
+  "onset_precision": 0.4097798866482141
+ }
+}

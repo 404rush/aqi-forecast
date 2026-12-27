@@ -1,45 +1,82 @@
 # Urban AQI forecasting (India, CPCB)
 
-Two pipelines. `aqi.py` forecasts the multi-pollutant CPCB AQI (no lead data). `train.py` and
-`live.py` forecast PM2.5 and are the only live path.
+Forecasts each station's CPCB AQI 1 to 3 days ahead. Poor or worse means AQI over 200.
 
-## AQI
+## Result
+| Year | Day | MAE: LightGBM / ridge / persistence | F1: LightGBM / persistence | Recall / precision | Onset recall / precision | 80% range coverage (Poor days) |
+|---|---|---|---|---|---|---|
+| 2025 | +1 | 19.5 / 19.9 / 20.8 | 0.77 / 0.75 | 0.76 / 0.77 | 15% / 51% | 81% (73%) |
+| 2025 | +2 | 24.7 / 25.0 / 27.8 | 0.70 / 0.67 | 0.71 / 0.69 | 22% / 49% | 81% (70%) |
+| 2025 | +3 | 26.8 / 27.0 / 30.9 | 0.67 / 0.63 | 0.71 / 0.64 | 28% / 45% | 81% (69%) |
+| 2026 | +1 | 19.9 / 20.4 / 21.3 | 0.72 / 0.71 | 0.73 / 0.72 | 19% / 48% | 80% (68%) |
+| 2026 | +2 | 25.1 / 25.6 / 28.2 | 0.65 / 0.62 | 0.68 / 0.63 | 26% / 44% | 80% (64%) |
+| 2026 | +3 | 27.2 / 27.7 / 31.4 | 0.63 / 0.59 | 0.63 / 0.63 | 25% / 47% | 80% (63%) |
+
+2025 was used to choose the model. 2026 had already been looked at, so it is not a clean test.
+Most new Poor episodes are still missed. The range is less reliable on the days that matter most.
+
+## How it works
+
+    features known at end of day t              LightGBM (one per h)      AQI on day t+h
+    AQI and pollutant lags and means      --->  predicts the change  ---> value, 80% range,
+    city and state averages, calendar           in log AQI                warning, watch
+    (h = 1, 2, 3)
+
+AQI = worst sub-index of PM2.5, PM10, NO2, SO2, NH3 (24 h mean), CO and ozone (max 8 h mean), with
+16 hours of data and 3 pollutants including a PM. Lead (Pb) is not in the dataset. Days are IST.
+
+## Which model
+On 2025, average F1 was lgbm_direct 0.7141, classifier 0.7138, ridge 0.7128, lgbm_pollutant_max 0.7116.
+**These are equal. No model is shown to be better.** LightGBM on AQI is what runs.
+Ridge is a good simple choice. The pollutant-max models show which pollutant is likely to control
+the AQI (`likely_driver`); this can differ from what the direct model would imply.
+
+## Output columns
+- `category` is the band of the point forecast.
+- `early_warning` uses a threshold tuned for F1, below 200. It can be True when `category` is not
+  Poor. That is intended.
+- `watch` is a lower threshold on the same model, for days without an early warning. Expect many
+  false alarms.
+
+Watch rule test on 2025 (onset recall / precision):
+
+| Day | Warning only | plus 7-day mean over 200 | plus lower model threshold |
+|---|---|---|---|
+| +1 | 15% / 51% | 29% / 32% | 33% / 39% |
+| +2 | 22% / 49% | 30% / 39% | 31% / 43% |
+| +3 | 28% / 45% | 33% / 41% | 34% / 42% |
+
+The lower model threshold was as good or better on 2025, so it replaced the 7-day mean rule.
+
+## Run
     pip install -r requirements.txt
+    python test_project.py
     python aqi.py build       # downloads a 1.2 GB hourly file
-    python aqi.py check
-    python aqi.py evaluate    # walk-forward folds, about 20 min on one core; resumable
+    python aqi.py check       # against official CPCB AQI
+    python aqi.py evaluate    # about 20 min on one core; resumable
     python aqi.py report
     python aqi.py forecast --city Delhi --allow-stale
 
-AQI = worst sub-index of PM2.5, PM10, NO2, SO2, NH3 (24 h mean), CO and ozone (max 8 h mean),
-with 16 hours of data and 3 pollutants including a PM. Days are IST calendar days.
+## Data
+CPCB via github.com/Vonter/india-cpcb-aqi (ODbL-1.0, attribute it), release tag `dataset`.
+Downloaded 27 December 2026; data ends 16 December 2026. The release is updated in place, so a new
+download can change results. SHA-256 of the files used:
+- hourly: 5bc59aed474b5e63f68e1b3bdaca5afdd57daf6193e21b560583ab549286bbe1
+- daily: 5ef674411609aefaad85850b6022c30ed036f9762c1be4fc2e3bdd3417be08fe
+
 Against CPCB's official 4 p.m. AQI (851,527 station-days): correlation 0.97, mean gap 14 points,
-same category 81%, same Poor-or-worse call 96.5%.
+same category 81%. The time windows differ. The file labels times UTC, but solar radiation peaks
+at 12:00, so they are read as IST.
 
-Selection rule: best Poor-or-worse (AQI over 200) F1 on 2025. Chosen: LightGBM on AQI directly.
-It beat per-pollutant-then-max and the classifier only marginally. Thresholds come from the year
-before each test year. 2026 had been looked at before (PM2.5 work), so it is not a clean test.
-
-| Test year | Horizon | MAE LightGBM / ridge / persistence | Alert recall / precision | Persistence recall / precision | Onset recall (precision): LightGBM / classifier / 7-day mean |
-|---|---|---|---|---|---|
-| 2023 | day+1 | 23.1 / 24.0 / 24.3 | 0.82 / 0.76 | 0.81 / 0.75 | 24% (47%) / 26% (47%) / 41% (30%) |
-| 2023 | day+2 | 29.8 / 30.6 / 32.6 | 0.78 / 0.69 | 0.77 / 0.66 | 32% (46%) / 39% (42%) / 40% (38%) |
-| 2023 | day+3 | 32.6 / 33.4 / 36.7 | 0.76 / 0.66 | 0.75 / 0.61 | 35% (44%) / 42% (40%) / 41% (38%) |
-| 2024 | day+1 | 21.7 / 22.1 / 23.0 | 0.78 / 0.73 | 0.76 / 0.73 | 21% (45%) / 25% (44%) / 39% (29%) |
-| 2024 | day+2 | 27.4 / 27.5 / 30.3 | 0.72 / 0.66 | 0.70 / 0.64 | 24% (46%) / 31% (42%) / 38% (36%) |
-| 2024 | day+3 | 29.6 / 29.8 / 33.5 | 0.71 / 0.63 | 0.66 / 0.61 | 27% (43%) / 38% (39%) / 37% (37%) |
-| 2025 | day+1 | 19.5 / 19.9 / 20.8 | 0.76 / 0.77 | 0.78 / 0.73 | 15% (51%) / 19% (48%) / 29% (28%) |
-| 2025 | day+2 | 24.7 / 25.0 / 27.8 | 0.71 / 0.69 | 0.69 / 0.65 | 22% (49%) / 27% (44%) / 29% (36%) |
-| 2025 | day+3 | 26.8 / 27.0 / 30.9 | 0.71 / 0.64 | 0.63 / 0.63 | 28% (45%) / 29% (44%) / 32% (38%) |
-| 2026 | day+1 | 19.9 / 20.4 / 21.3 | 0.73 / 0.72 | 0.73 / 0.69 | 19% (48%) / 18% (51%) / 32% (28%) |
-| 2026 | day+2 | 25.1 / 25.6 / 28.2 | 0.68 / 0.63 | 0.64 / 0.60 | 26% (44%) / 24% (48%) / 32% (36%) |
-| 2026 | day+3 | 27.2 / 27.7 / 31.4 | 0.63 / 0.63 | 0.64 / 0.55 | 25% (47%) / 28% (46%) / 31% (37%) |
-
-- LightGBM has lower MAE and higher F1 than persistence in all 12 year-horizons.
-- Ridge is close behind. Most of the gain comes from the features, not the trees.
-- Most new Poor episodes are still missed.
-- Largest gain share (day+1, day+3): distance of today from its 14-day mean, then season
-  (reports/importance_h*.csv). Gain share is not a causal measure.
+## Earlier years (walk-forward)
+| Year | Day | MAE: LightGBM / ridge / persistence | F1: LightGBM / persistence | Recall / precision | Onset recall / precision | 80% range coverage (Poor days) |
+|---|---|---|---|---|---|---|
+| 2023 | +1 | 23.1 / 24.0 / 24.3 | 0.79 / 0.78 | 0.82 / 0.76 | 24% / 47% | 81% (78%) |
+| 2023 | +2 | 29.8 / 30.6 / 32.6 | 0.73 / 0.71 | 0.78 / 0.69 | 32% / 46% | 81% (76%) |
+| 2023 | +3 | 32.6 / 33.4 / 36.7 | 0.71 / 0.67 | 0.76 / 0.66 | 35% / 44% | 81% (76%) |
+| 2024 | +1 | 21.7 / 22.1 / 23.0 | 0.76 / 0.74 | 0.78 / 0.73 | 21% / 45% | 80% (72%) |
+| 2024 | +2 | 27.4 / 27.5 / 30.3 | 0.69 / 0.67 | 0.72 / 0.66 | 24% / 46% | 81% (72%) |
+| 2024 | +3 | 29.6 / 29.8 / 33.5 | 0.67 / 0.64 | 0.71 / 0.63 | 27% / 43% | 82% (72%) |
 
 ## PM2.5
     python train.py
@@ -47,20 +84,17 @@ before each test year. 2026 had been looked at before (PM2.5 work), so it is not
     export OPENAQ_API_KEY=... ; python live.py --city Delhi
     python weather.py ; python train.py --weather ; python live.py --city Delhi --weather
 
-2026 test, no weather. Alert threshold picked on 2025.
+2026 test, no weather. Warning threshold picked on 2025.
 
-| Horizon | MAE model / persistence | Alert recall / precision | Persistence | Onset recall (precision): alert / persistence alert / 7-day mean |
+| Horizon | MAE model / persistence | Warning recall / precision | Persistence | Onset recall (precision): alert / persistence alert / 7-day mean |
 |---|---|---|---|---|
 | day+1 | 9.4 / 10.1 | 0.75 / 0.71 | 0.74 / 0.69 | 21% (47%) / 8% (37%) / 27% (30%) |
 | day+2 | 11.8 / 13.3 | 0.67 / 0.65 | 0.67 / 0.58 | 25% (48%) / 11% (31%) / 28% (40%) |
 | day+3 | 12.8 / 14.9 | 0.63 / 0.64 | 0.61 / 0.57 | 23% (51%) / 5% (31%) / 26% (42%) |
 
-## Limits
-- There is no live AQI path. It needs hourly OpenAQ data for seven pollutants with checked units.
-- Data ends 16 December 2026. Offline output is a demo.
+## Limits and future work
+- No live AQI. It needs hourly OpenAQ data for seven pollutants with checked units.
+- Offline output is a demo because the data is old.
 - weather.py and the OpenAQ calls were not run against the real APIs.
-- CPCB and OpenAQ parity is untested; live city and state averages use only matched stations.
-- Historical Forecast weather has a short lead time at all horizons.
-- The PM2.5 pipeline uses CPCB's daily file; its completeness rule is unknown.
-
-Data: CPCB via github.com/Vonter/india-cpcb-aqi (ODbL-1.0).
+- CPCB and OpenAQ parity is untested.
+- Satellite AOD, fires and static map layers are not used.

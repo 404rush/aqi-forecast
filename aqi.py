@@ -150,6 +150,39 @@ def split(x, year):
             x[(x.date >= f"{year - 1}-01-01") & (x.target_date < f"{year}-01-01")],
             x[(x.date >= f"{year}-01-01") & (x.date < f"{year + 1}-01-01")])
 
+def interval(va, te, pv, pt):
+    """80% range from validation-year errors in log space, and its coverage on the test year."""
+    lo, hi = (np.log1p(va.y) - np.log1p(pv)).quantile([.1, .9])
+    err = np.log1p(te.y) - np.log1p(pt)
+    inside = (err >= lo) & (err <= hi)
+    return {"interval": [float(lo), float(hi)], "coverage": float(inside.mean()),
+            "coverage_poor_days": float(inside[te.y > 200].mean())}
+
+def week_mean(x):
+    return np.expm1(x.mean7.fillna(x.lag0)).to_numpy()
+
+def watch_cut(va, pv, threshold):
+    """Lower model threshold flagging as many validation days as alert + 7-day-mean rule."""
+    share = ((pv >= threshold) | (week_mean(va) > 200)).mean()
+    return float(np.quantile(pv, 1 - share))
+
+def watch_stats(va, te, pv, pt, threshold, week):
+    """Compares two watch rules: 7-day mean over 200, or a lower model threshold (set on va)."""
+    bad, new = te.y.to_numpy() > 200, te.today.to_numpy() <= 200
+    alert = pt >= threshold
+    watch = ~alert & (week > 200)
+    either = alert | watch
+    lower = pt >= watch_cut(va, pv, threshold)
+    out = {}
+    for name, flag in (("alert", alert), ("alert_or_watch", either), ("watch_only", watch),
+                       ("alert_or_model_watch", lower)):
+        out[name] = dict(flagged=float(flag.mean()),
+                         recall=float((bad & flag).sum() / max(bad.sum(), 1)),
+                         precision=float((bad & flag).sum() / max(flag.sum(), 1)),
+                         onset_recall=float((bad & flag & new).sum() / max((bad & new).sum(), 1)),
+                         onset_precision=float((bad & flag & new).sum() / max((flag & new).sum(), 1)))
+    return out
+
 def run_fold(full, h, year):
     tr, va, te = split(frame(full, "aqi", h), year)
     grid = np.arange(150, 231, 1.0)
@@ -163,7 +196,12 @@ def run_fold(full, h, year):
     add("mean7", mean7(va), mean7(te))
     add("ridge", *ridge(tr, va, te))
     direct = fit(tr, va, "z", "l1")
-    add("lgbm_direct", *[np.expm1(x.lag0 + direct.predict(x[COLS])).to_numpy() for x in (va, te)])
+    pv, pt = [np.clip(np.expm1(x.lag0 + direct.predict(x[COLS])).to_numpy(), 0, 500) for x in (va, te)]
+    add("lgbm_direct", pv, pt)
+    res["lgbm_direct"].update(interval(va, te, pv, pt))
+    res["lgbm_direct"]["watch_threshold"] = watch_cut(va, pv, res["lgbm_direct"]["threshold"])
+    extra = watch_stats(va, te, pv, pt, res["lgbm_direct"]["threshold"], week_mean(te))
+    (ROOT / f"reports/watch_{year}_h{h}.json").write_text(json.dumps(extra, indent=1))
 
     tr2, va2 = tr.assign(bad=tr.y > 200), va.assign(bad=va.y > 200)
     clf = fit(tr2, va2, "bad", "binary")
@@ -270,9 +308,22 @@ def forecast(city, allow_stale):
                 parts.append(np.where(r.lag0.notna(), sub(p, c), np.nan))
             return np.fmax.reduce(np.column_stack(parts), axis=1)
         value, score = predict(value_model), predict(alert_model)
+        lo, hi = res[2026, h][value_model]["interval"]
+        early = score >= res[2026, h][alert_model]["threshold"]
+        low_cut = res[2026, h][value_model]["watch_threshold"]
+        parts = []                                  # which pollutant is likely to control the AQI
+        for p in P:
+            r = frame(full, p, h).loc[rows.index]
+            m = lgb.Booster(model_file=str(OUT / f"{p}_h{h}.txt"))
+            c = np.expm1(r.lag0 + m.predict(r[COLS])).clip(0)
+            parts.append(np.where(r.lag0.notna(), sub(p, c), -1))
         out.append(rows[["city", "name", "target_date"]].assign(
-            aqi=value.round(), category=NAMES[np.searchsorted(INDEX[1:-1], value.round())],
-            alert=score >= res[2026, h][alert_model]["threshold"]))
+            aqi=value.round(),
+            low=np.clip(np.expm1(np.log1p(value) + lo), 0, 500).round(),
+            high=np.clip(np.expm1(np.log1p(value) + hi), 0, 500).round(),
+            category=NAMES[np.searchsorted(INDEX[1:-1], value.round())],
+            early_warning=early, watch=~early & (score >= low_cut),
+            likely_driver=np.array(list(P))[np.column_stack(parts).argmax(1)]))
     total = full.station.nunique()
     print(f"{len(out[0])} of {total} stations have a valid AQI on {origin.date()}; the rest are left out.")
     out = pd.concat(out).sort_values(["city", "name", "target_date"])
