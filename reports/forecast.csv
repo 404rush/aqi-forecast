@@ -1,0 +1,172 @@
+city,name,target_date,pm25,low,high,sub_index,category
+Delhi,"Alipur, Delhi - DPCC",2026-12-17,200.4,140.8,271.7,362.0,Very Poor
+Delhi,"Alipur, Delhi - DPCC",2026-12-18,176.2,111.8,258.9,343.0,Very Poor
+Delhi,"Alipur, Delhi - DPCC",2026-12-19,159.6,96.8,242.7,330.0,Very Poor
+Delhi,"Anand Vihar, Delhi - DPCC",2026-12-17,151.2,106.2,205.2,324.0,Very Poor
+Delhi,"Anand Vihar, Delhi - DPCC",2026-12-18,138.0,87.5,202.8,314.0,Very Poor
+Delhi,"Anand Vihar, Delhi - DPCC",2026-12-19,131.6,79.8,200.3,309.0,Very Poor
+Delhi,"Ashok Vihar, Delhi - DPCC",2026-12-17,235.3,165.4,319.0,389.0,Very Poor
+Delhi,"Ashok Vihar, Delhi - DPCC",2026-12-18,201.7,128.0,296.3,363.0,Very Poor
+Delhi,"Ashok Vihar, Delhi - DPCC",2026-12-19,183.1,111.1,278.5,349.0,Very Poor
+Delhi,"Aya Nagar, Delhi - IITM",2026-12-17,186.3,130.9,252.6,351.0,Very Poor
+Delhi,"Aya Nagar, Delhi - IITM",2026-12-18,171.1,108.5,251.3,339.0,Very Poor
+Delhi,"Aya Nagar, Delhi - IITM",2026-12-19,156.9,95.2,238.7,328.0,Very Poor
+Delhi,"Badarpur, Delhi-DPCC",2026-12-17,130.6,91.7,177.3,308.0,Very Poor
+Delhi,"Badarpur, Delhi-DPCC",2026-12-18,120.2,76.1,176.7,300.0,Poor
+Delhi,"Badarpur, Delhi-DPCC",2026-12-19,112.5,68.1,171.2,275.0,Poor
+Delhi,"Bawana, Delhi - DPCC",2026-12-17,179.6,126.2,243.6,346.0,Very Poor
+Delhi,"Bawana, Delhi - DPCC",2026-12-18,173.3,109.9,254.5,341.0,Very Poor
+Delhi,"Bawana, Delhi - DPCC",2026-12-19,163.4,99.1,248.6,333.0,Very Poor
+Delhi,"Burari Crossing, Delhi - IITM",2026-12-17,186.3,130.9,252.6,351.0,Very Poor
+Delhi,"Burari Crossing, Delhi - IITM",2026-12-18,171.1,108.5,251.3,339.0,Very Poor
+Delhi,"Burari Crossing, Delhi - IITM",2026-12-19,157.3,95.4,239.2,329.0,Very Poor
+Delhi,"Burari, Delhi-DPCC",2026-12-17,136.8,96.1,185.7,313.0,Very Poor
+Delhi,"Burari, Delhi-DPCC",2026-12-18,119.0,75.4,174.9,297.0,Poor
+Delhi,"Burari, Delhi-DPCC",2026-12-19,111.0,67.2,169.0,270.0,Poor
+Delhi,"CRRI Mathura Road, Delhi - IITM",2026-12-17,172.2,121.0,233.5,340.0,Very Poor
+Delhi,"CRRI Mathura Road, Delhi - IITM",2026-12-18,159.9,101.4,235.0,331.0,Very Poor
+Delhi,"CRRI Mathura Road, Delhi - IITM",2026-12-19,148.0,89.7,225.1,322.0,Very Poor
+Delhi,"Cantonment Area, Delhi - DPCC",2026-12-17,166.2,116.7,225.4,336.0,Very Poor
+Delhi,"Cantonment Area, Delhi - DPCC",2026-12-18,140.1,88.8,205.8,315.0,Very Poor
+Delhi,"Cantonment Area, Delhi - DPCC",2026-12-19,128.2,77.7,195.1,306.0,Very Poor
+Delhi,"Chandni Chowk, Delhi - IITM",2026-12-17,155.0,108.9,210.3,327.0,Very Poor
+Delhi,"Chandni Chowk, Delhi - IITM",2026-12-18,149.0,94.5,219.0,322.0,Very Poor
+Delhi,"Chandni Chowk, Delhi - IITM",2026-12-19,141.1,85.5,214.6,316.0,Very Poor
+Delhi,"Chhawla, Delhi-DPCC",2026-12-17,132.4,93.0,179.7,310.0,Very Poor
+Delhi,"Chhawla, Delhi-DPCC",2026-12-18,124.0,78.6,182.3,303.0,Very Poor
+Delhi,"Chhawla, Delhi-DPCC",2026-12-19,116.6,70.6,177.4,289.0,Poor
+Delhi,"Commonwealth Sports Complex, Delhi - DPCC",2026-12-17,152.9,107.4,207.4,325.0,Very Poor
+Delhi,"Commonwealth Sports Complex, Delhi - DPCC",2026-12-18,142.1,90.0,208.8,317.0,Very Poor
+Delhi,"Commonwealth Sports Complex, Delhi - DPCC",2026-12-19,135.0,81.8,205.4,312.0,Very Poor
+Delhi,"DTU, Delhi - CPCB",2026-12-17,216.5,152.2,293.5,374.0,Very Poor
+Delhi,"DTU, Delhi - CPCB",2026-12-18,205.9,130.7,302.4,366.0,Very Poor
+Delhi,"DTU, Delhi - CPCB",2026-12-19,192.5,116.8,292.7,356.0,Very Poor
+Delhi,"Dr. Karni Singh Shooting Range, Delhi - DPCC",2026-12-17,181.0,127.2,245.5,347.0,Very Poor
+Delhi,"Dr. Karni Singh Shooting Range, Delhi - DPCC",2026-12-18,164.7,104.5,242.0,334.0,Very Poor
+Delhi,"Dr. Karni Singh Shooting Range, Delhi - DPCC",2026-12-19,152.5,92.5,232.0,325.0,Very Poor
+Delhi,"Dwarka-Sector 8, Delhi - DPCC ",2026-12-17,187.7,131.9,254.6,352.0,Very Poor
+Delhi,"Dwarka-Sector 8, Delhi - DPCC ",2026-12-18,167.8,106.4,246.5,337.0,Very Poor
+Delhi,"Dwarka-Sector 8, Delhi - DPCC ",2026-12-19,155.2,94.1,236.1,327.0,Very Poor
+Delhi,"Ghoga, Delhi-DPCC",2026-12-17,118.1,82.9,160.3,294.0,Poor
+Delhi,"Ghoga, Delhi-DPCC",2026-12-18,105.5,66.7,155.1,252.0,Poor
+Delhi,"Ghoga, Delhi-DPCC",2026-12-19,100.2,60.6,152.6,234.0,Poor
+Delhi,"Ghummanhera, Delhi-DPCC",2026-12-17,115.5,81.1,156.8,285.0,Poor
+Delhi,"Ghummanhera, Delhi-DPCC",2026-12-18,108.8,68.9,160.0,263.0,Poor
+Delhi,"Ghummanhera, Delhi-DPCC",2026-12-19,104.5,63.2,159.2,248.0,Poor
+Delhi,"IGI Airport (T3), Delhi - IITM",2026-12-17,143.0,100.4,194.0,318.0,Very Poor
+Delhi,"IGI Airport (T3), Delhi - IITM",2026-12-18,124.6,78.9,183.2,304.0,Very Poor
+Delhi,"IGI Airport (T3), Delhi - IITM",2026-12-19,116.6,70.6,177.5,289.0,Poor
+Delhi,"IGNOU_Maidan Garhi, Delhi - DPCC",2026-12-17,147.8,103.8,200.5,321.0,Very Poor
+Delhi,"IGNOU_Maidan Garhi, Delhi - DPCC",2026-12-18,137.7,87.3,202.4,314.0,Very Poor
+Delhi,"IGNOU_Maidan Garhi, Delhi - DPCC",2026-12-19,132.1,80.0,201.0,309.0,Very Poor
+Delhi,"IHBAS, Dilshad Garden, Delhi - CPCB",2026-12-17,104.9,73.6,142.4,250.0,Poor
+Delhi,"IHBAS, Dilshad Garden, Delhi - CPCB",2026-12-18,99.7,63.1,146.6,232.0,Poor
+Delhi,"IHBAS, Dilshad Garden, Delhi - CPCB",2026-12-19,96.1,58.1,146.4,220.0,Poor
+Delhi,"IIT Delhi, Delhi - IITM",2026-12-17,161.8,113.6,219.5,332.0,Very Poor
+Delhi,"IIT Delhi, Delhi - IITM",2026-12-18,151.4,96.0,222.5,324.0,Very Poor
+Delhi,"IIT Delhi, Delhi - IITM",2026-12-19,139.3,84.4,211.9,315.0,Very Poor
+Delhi,"IMD Lodhi Road, Delhi - IITM",2026-12-17,125.2,87.9,169.9,304.0,Very Poor
+Delhi,"IMD Lodhi Road, Delhi - IITM",2026-12-18,115.3,73.0,169.6,284.0,Poor
+Delhi,"IMD Lodhi Road, Delhi - IITM",2026-12-19,109.5,66.3,166.7,265.0,Poor
+Delhi,"ITO, Delhi - CPCB",2026-12-17,195.8,137.6,265.5,358.0,Very Poor
+Delhi,"ITO, Delhi - CPCB",2026-12-18,174.4,110.6,256.1,342.0,Very Poor
+Delhi,"ITO, Delhi - CPCB",2026-12-19,157.3,95.4,239.3,329.0,Very Poor
+Delhi,"JNU, Delhi - DPCC",2026-12-17,140.1,98.4,190.1,315.0,Very Poor
+Delhi,"JNU, Delhi - DPCC",2026-12-18,130.6,82.8,192.0,308.0,Very Poor
+Delhi,"JNU, Delhi - DPCC",2026-12-19,122.6,74.3,186.6,302.0,Very Poor
+Delhi,"Jahangirpuri, Delhi - DPCC",2026-12-17,222.5,156.4,301.6,379.0,Very Poor
+Delhi,"Jahangirpuri, Delhi - DPCC",2026-12-18,200.0,126.9,293.8,362.0,Very Poor
+Delhi,"Jahangirpuri, Delhi - DPCC",2026-12-19,189.0,114.7,287.3,353.0,Very Poor
+Delhi,"Jawaharlal Nehru Stadium, Delhi - DPCC",2026-12-17,222.3,156.3,301.4,379.0,Very Poor
+Delhi,"Jawaharlal Nehru Stadium, Delhi - DPCC",2026-12-18,193.3,122.7,283.9,356.0,Very Poor
+Delhi,"Jawaharlal Nehru Stadium, Delhi - DPCC",2026-12-19,176.4,107.0,268.2,343.0,Very Poor
+Delhi,"Jharoda Kalan, Delhi-DPCC",2026-12-17,134.3,94.3,182.3,311.0,Very Poor
+Delhi,"Jharoda Kalan, Delhi-DPCC",2026-12-18,128.6,81.5,189.0,307.0,Very Poor
+Delhi,"Jharoda Kalan, Delhi-DPCC",2026-12-19,124.3,75.3,189.2,303.0,Very Poor
+Delhi,"Karala, Delhi-DPCC",2026-12-17,109.1,76.6,148.1,264.0,Poor
+Delhi,"Karala, Delhi-DPCC",2026-12-18,100.2,63.4,147.3,234.0,Poor
+Delhi,"Karala, Delhi-DPCC",2026-12-19,96.1,58.1,146.3,220.0,Poor
+Delhi,"Lodhi Road, Delhi - IITM",2026-12-17,102.7,72.0,139.4,242.0,Poor
+Delhi,"Lodhi Road, Delhi - IITM",2026-12-18,96.0,60.7,141.2,220.0,Poor
+Delhi,"Lodhi Road, Delhi - IITM",2026-12-19,89.2,53.9,135.9,197.0,Moderate
+Delhi,"Maidan Garhi, Delhi-DPCC",2026-12-17,103.7,72.8,140.8,246.0,Poor
+Delhi,"Maidan Garhi, Delhi-DPCC",2026-12-18,97.1,61.4,142.8,224.0,Poor
+Delhi,"Maidan Garhi, Delhi-DPCC",2026-12-19,92.7,56.0,141.1,209.0,Poor
+Delhi,"Major Dhyan Chand National Stadium, Delhi - DPCC",2026-12-17,185.7,130.5,251.8,351.0,Very Poor
+Delhi,"Major Dhyan Chand National Stadium, Delhi - DPCC",2026-12-18,159.9,101.4,235.0,331.0,Very Poor
+Delhi,"Major Dhyan Chand National Stadium, Delhi - DPCC",2026-12-19,144.5,87.6,219.8,319.0,Very Poor
+Delhi,"Mandir Marg, Delhi - DPCC",2026-12-17,178.7,125.6,242.4,345.0,Very Poor
+Delhi,"Mandir Marg, Delhi - DPCC",2026-12-18,151.3,95.9,222.3,324.0,Very Poor
+Delhi,"Mandir Marg, Delhi - DPCC",2026-12-19,143.5,87.0,218.3,318.0,Very Poor
+Delhi,"Mundka, Delhi - DPCC",2026-12-17,214.5,150.8,290.8,373.0,Very Poor
+Delhi,"Mundka, Delhi - DPCC",2026-12-18,199.9,126.8,293.5,361.0,Very Poor
+Delhi,"Mundka, Delhi - DPCC",2026-12-19,185.6,112.6,282.3,350.0,Very Poor
+Delhi,"NIH Narela, Delhi - DPCC",2026-12-17,140.6,98.7,190.7,316.0,Very Poor
+Delhi,"NIH Narela, Delhi - DPCC",2026-12-18,129.8,82.3,190.8,308.0,Very Poor
+Delhi,"NIH Narela, Delhi - DPCC",2026-12-19,121.5,73.6,184.9,301.0,Very Poor
+Delhi,"NSIT Dwarka, Delhi - CPCB",2026-12-17,71.3,49.9,97.0,138.0,Moderate
+Delhi,"NSIT Dwarka, Delhi - CPCB",2026-12-18,72.4,45.7,106.6,141.0,Moderate
+Delhi,"NSIT Dwarka, Delhi - CPCB",2026-12-19,73.3,44.2,111.7,144.0,Moderate
+Delhi,"NSUT Jaffarpur, Delhi - DPCC",2026-12-17,122.8,86.2,166.6,302.0,Very Poor
+Delhi,"NSUT Jaffarpur, Delhi - DPCC",2026-12-18,116.2,73.6,170.8,287.0,Poor
+Delhi,"NSUT Jaffarpur, Delhi - DPCC",2026-12-19,111.5,67.5,169.7,272.0,Poor
+Delhi,"Najafgarh, Delhi - DPCC",2026-12-17,140.2,98.4,190.2,316.0,Very Poor
+Delhi,"Najafgarh, Delhi - DPCC",2026-12-18,128.8,81.6,189.3,307.0,Very Poor
+Delhi,"Najafgarh, Delhi - DPCC",2026-12-19,121.3,73.4,184.6,301.0,Very Poor
+Delhi,"Nangloi, Delhi-DPCC",2026-12-17,110.3,77.4,149.8,268.0,Poor
+Delhi,"Nangloi, Delhi-DPCC",2026-12-18,101.0,63.9,148.5,237.0,Poor
+Delhi,"Nangloi, Delhi-DPCC",2026-12-19,97.3,58.8,148.1,224.0,Poor
+Delhi,"Narela, Delhi - DPCC",2026-12-17,215.1,151.2,291.7,373.0,Very Poor
+Delhi,"Narela, Delhi - DPCC",2026-12-18,184.6,117.1,271.2,350.0,Very Poor
+Delhi,"Narela, Delhi - DPCC",2026-12-19,169.8,103.0,258.2,338.0,Very Poor
+Delhi,"Nehru Nagar, Delhi - DPCC",2026-12-17,226.9,159.5,307.6,382.0,Very Poor
+Delhi,"Nehru Nagar, Delhi - DPCC",2026-12-18,199.3,126.5,292.7,361.0,Very Poor
+Delhi,"Nehru Nagar, Delhi - DPCC",2026-12-19,187.1,113.5,284.5,352.0,Very Poor
+Delhi,"North Campus, DU, Delhi - IITM",2026-12-17,205.2,144.2,278.2,366.0,Very Poor
+Delhi,"North Campus, DU, Delhi - IITM",2026-12-18,184.0,116.7,270.2,349.0,Very Poor
+Delhi,"North Campus, DU, Delhi - IITM",2026-12-19,167.8,101.7,255.1,337.0,Very Poor
+Delhi,"Okhla Phase-2, Delhi - DPCC",2026-12-17,216.1,151.9,293.1,374.0,Very Poor
+Delhi,"Okhla Phase-2, Delhi - DPCC",2026-12-18,183.6,116.5,269.7,349.0,Very Poor
+Delhi,"Okhla Phase-2, Delhi - DPCC",2026-12-19,169.3,102.7,257.4,338.0,Very Poor
+Delhi,"Patparganj, Delhi - DPCC",2026-12-17,194.9,137.0,264.3,358.0,Very Poor
+Delhi,"Patparganj, Delhi - DPCC",2026-12-18,173.6,110.1,255.1,341.0,Very Poor
+Delhi,"Patparganj, Delhi - DPCC",2026-12-19,156.1,94.6,237.4,328.0,Very Poor
+Delhi,"Punjabi Bagh, Delhi - DPCC",2026-12-17,242.1,170.2,328.2,394.0,Very Poor
+Delhi,"Punjabi Bagh, Delhi - DPCC",2026-12-18,209.1,132.7,307.0,369.0,Very Poor
+Delhi,"Punjabi Bagh, Delhi - DPCC",2026-12-19,200.4,121.6,304.6,362.0,Very Poor
+Delhi,"Pusa, Delhi - DPCC",2026-12-17,172.4,121.1,233.8,340.0,Very Poor
+Delhi,"Pusa, Delhi - DPCC",2026-12-18,160.6,101.9,236.0,331.0,Very Poor
+Delhi,"Pusa, Delhi - DPCC",2026-12-19,147.1,89.2,223.8,321.0,Very Poor
+Delhi,"Pusa, Delhi - IITM",2026-12-17,162.3,114.0,220.1,333.0,Very Poor
+Delhi,"Pusa, Delhi - IITM",2026-12-18,157.2,99.6,230.9,329.0,Very Poor
+Delhi,"Pusa, Delhi - IITM",2026-12-19,143.8,87.2,218.8,318.0,Very Poor
+Delhi,"R K Puram, Delhi - DPCC",2026-12-17,215.2,151.3,291.8,373.0,Very Poor
+Delhi,"R K Puram, Delhi - DPCC",2026-12-18,192.5,122.1,282.7,356.0,Very Poor
+Delhi,"R K Puram, Delhi - DPCC",2026-12-19,174.6,105.9,265.5,342.0,Very Poor
+Delhi,"Rohini, Delhi - DPCC",2026-12-17,240.1,168.8,325.5,392.0,Very Poor
+Delhi,"Rohini, Delhi - DPCC",2026-12-18,207.3,131.5,304.4,367.0,Very Poor
+Delhi,"Rohini, Delhi - DPCC",2026-12-19,196.6,119.3,299.0,359.0,Very Poor
+Delhi,"Shadipur, Delhi - CPCB",2026-12-17,129.9,91.2,176.3,308.0,Very Poor
+Delhi,"Shadipur, Delhi - CPCB",2026-12-18,122.0,77.3,179.4,302.0,Very Poor
+Delhi,"Shadipur, Delhi - CPCB",2026-12-19,114.9,69.5,174.9,283.0,Poor
+Delhi,"Sirifort, Delhi - CPCB",2026-12-17,221.8,155.9,300.7,378.0,Very Poor
+Delhi,"Sirifort, Delhi - CPCB",2026-12-18,202.4,128.4,297.2,363.0,Very Poor
+Delhi,"Sirifort, Delhi - CPCB",2026-12-19,193.3,117.3,293.9,356.0,Very Poor
+Delhi,"Sonia Vihar, Delhi - DPCC",2026-12-17,267.1,187.8,362.1,413.0,Severe
+Delhi,"Sonia Vihar, Delhi - DPCC",2026-12-18,214.8,136.4,315.5,373.0,Very Poor
+Delhi,"Sonia Vihar, Delhi - DPCC",2026-12-19,195.1,118.4,296.6,358.0,Very Poor
+Delhi,"Sri Aurobindo Marg, Delhi - DPCC",2026-12-17,181.7,127.7,246.4,347.0,Very Poor
+Delhi,"Sri Aurobindo Marg, Delhi - DPCC",2026-12-18,156.9,99.5,230.5,328.0,Very Poor
+Delhi,"Sri Aurobindo Marg, Delhi - DPCC",2026-12-19,142.5,86.3,216.7,317.0,Very Poor
+Delhi,"Talkatora Garden, Delhi - DPCC",2026-12-17,134.2,94.2,182.1,311.0,Very Poor
+Delhi,"Talkatora Garden, Delhi - DPCC",2026-12-18,125.3,79.3,184.1,304.0,Very Poor
+Delhi,"Talkatora Garden, Delhi - DPCC",2026-12-19,117.9,71.4,179.5,293.0,Poor
+Delhi,"Tikri Kalan, Delhi-DPCC",2026-12-17,134.7,94.6,182.8,311.0,Very Poor
+Delhi,"Tikri Kalan, Delhi-DPCC",2026-12-18,134.5,85.2,197.6,311.0,Very Poor
+Delhi,"Tikri Kalan, Delhi-DPCC",2026-12-19,133.2,80.7,202.7,310.0,Very Poor
+Delhi,"Vivek Vihar, Delhi - DPCC",2026-12-17,217.9,153.1,295.4,375.0,Very Poor
+Delhi,"Vivek Vihar, Delhi - DPCC",2026-12-18,193.2,122.6,283.7,356.0,Very Poor
+Delhi,"Vivek Vihar, Delhi - DPCC",2026-12-19,177.5,107.7,269.9,344.0,Very Poor
+Delhi,"Wazirpur, Delhi - DPCC",2026-12-17,243.2,171.0,329.7,395.0,Very Poor
+Delhi,"Wazirpur, Delhi - DPCC",2026-12-18,212.9,135.1,312.6,371.0,Very Poor
+Delhi,"Wazirpur, Delhi - DPCC",2026-12-19,194.5,118.0,295.7,357.0,Very Poor
