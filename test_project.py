@@ -37,3 +37,16 @@ full, short = features(clean(long)).tail(1), features(clean(long.tail(20))).tail
 np.testing.assert_allclose(full[BASE[:12]], short[BASE[:12]])
 assert is_poor(90.4) == (category(np.array([90.4]))[0] == "Poor")
 print("all checks passed")
+
+import aqi
+one = pd.DataFrame([{**{p: np.nan for p in aqi.P}, "pm25": 45.0, "no2": 200.0, "o3": 40.0}])
+assert aqi.overall(one)[0] == 220, "worst sub-index wins"
+assert np.isnan(aqi.overall(one.assign(o3=np.nan))[0]), "needs 3 pollutants"
+assert np.isnan(aqi.overall(one.assign(pm25=np.nan, so2=10.0))[0]), "needs a PM"
+hrs = pd.DataFrame(dict(station="s", time=pd.date_range("2025-01-01", periods=24, freq="h"),
+                        **{p: 10.0 for p in aqi.P}))
+hrs.loc[8:15, "o3"] = 100.0
+day = aqi.daily_from_hourly(hrs)
+assert day.o3[0] == 100 and day.pm25[0] == 10
+assert np.isnan(aqi.daily_from_hourly(hrs.head(15)).pm25[0]), "needs 16 hours"
+print("AQI checks passed")

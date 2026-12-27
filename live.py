@@ -105,6 +105,8 @@ def main():
         recent = openaq_history(hist[["station", "name", "city", "state"]].drop_duplicates("station"))
     d = features(clean(recent))
     origin = d[d.pm25.notna()].date.max()
+    have = d[(d.date == origin) & d.pm25.notna()].station.nunique()
+    print(f"{have} of {d.station.nunique()} stations have data on {origin.date()}; the rest are left out.")
     age = age_days(origin)
     print(f"Latest data: {origin.date()} ({age} days old)")
     if age > 2:
@@ -123,8 +125,13 @@ def main():
         cut = meta["results"][f"day+{h}"]["alert_threshold"]
         x = frame(d, h, wx)
         x = x[(x.date == origin) & x.lag0.notna()]
-        if meta["weather"] and x[["now_wind", "tgt_wind"]].isna().any().any():
-            raise SystemExit(f"Weather is missing for day+{h}. Run weather.py for this city and dates.")
+        if meta["weather"]:
+            gap = x[WX_REQUIRED].isna().any(axis=1)
+            if gap.any():
+                print(f"day+{h}: skipped, weather missing: {', '.join(sorted(x[gap].city.unique()))}")
+                x = x[~gap]
+            if x.empty:
+                continue
         model = lgb.Booster(model_file=str(models / f"h{h}.txt"))
         z = x.lag0 + model.predict(x[meta["columns"]])
         lo, hi = meta["results"][f"day+{h}"]["interval"]
@@ -133,6 +140,8 @@ def main():
             pm25=pm.round(1), low=np.expm1(z + lo).clip(0).round(1),
             high=np.expm1(z + hi).round(1), sub_index=sub_index(pm).round(),
             category=category(pm), alert=np.asarray(pm) >= cut))
+    if not out:
+        raise SystemExit("Nothing to forecast: no city had complete inputs.")
     res = pd.concat(out)
     if a.city:
         res = res[res.city.str.lower() == a.city.lower()]

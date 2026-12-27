@@ -80,6 +80,8 @@ def frame(d, h, weather=None):
             x = x.merge(w, on=["city", "state", key], how="left", validate="m:1")
     return x
 
+WX_REQUIRED = ["now_wind", "tgt_wind", "now_blh", "tgt_blh"]
+
 BASE = ["lag0", "lag1", "lag2", "lag6", "mean3", "mean7", "mean14", "anom", "pm10",
         "city_now", "state_now", "city_gap", "sin", "cos", "dow"]
 

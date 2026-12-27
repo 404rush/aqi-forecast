@@ -69,7 +69,7 @@ def main():
     for h in HORIZONS:
         x = frame(d, h, wx).dropna(subset=["y", "lag0"])
         if a.weather:          # both runs get exactly these rows
-            x = x.dropna(subset=["now_wind", "tgt_wind"])
+            x = x.dropna(subset=WX_REQUIRED)
         x["z"] = np.log1p(x.y) - x.lag0              # predict the CHANGE from today
         for run, use_wx in runs.items():
             out = ROOT / "models" / run
