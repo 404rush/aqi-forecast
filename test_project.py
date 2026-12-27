@@ -50,3 +50,35 @@ day = aqi.daily_from_hourly(hrs)
 assert day.o3[0] == 100 and day.pm25[0] == 10
 assert np.isnan(aqi.daily_from_hourly(hrs.head(15)).pm25[0]), "needs 16 hours"
 print("AQI checks passed")
+
+# AQI: changing the future must not change past features
+import tempfile
+from pathlib import Path
+days = pd.date_range("2026-01-01", periods=30)
+rng = np.random.default_rng(1)
+fake = pd.concat([pd.DataFrame(dict(station=s, name=s, city="c", state="t", date=days,
+                                    **{p: rng.uniform(5, 40, 30) for p in aqi.P}))
+                  for s in ("a", "b")], ignore_index=True)
+for p in ("pm25", "pm10"):
+    fake[p] *= 6
+
+with tempfile.TemporaryDirectory() as tmp:
+    aqi.DAILY = Path(tmp) / "daily.parquet"
+    fake.to_parquet(aqi.DAILY)
+    past = aqi.frame(aqi.table(), "aqi", 1)
+    changed = fake.copy()
+    changed.loc[changed.date > days[20], list(aqi.P)] *= 3
+    changed.to_parquet(aqi.DAILY)
+    after = aqi.frame(aqi.table(), "aqi", 1)
+    old = past.date <= days[20]
+    pd.testing.assert_frame_equal(past.loc[old, aqi.COLS], after.loc[old, aqi.COLS])
+
+    # end to end with the saved models and reports, on made-up data
+    fake.to_parquet(aqi.DAILY)
+    aqi.forecast(None, True, save=Path(tmp) / "out.csv")
+    out = pd.read_csv(Path(tmp) / "out.csv")
+    assert len(out) == 6 and out.aqi.between(0, 500).all()
+    assert ((out.low <= out.aqi) & (out.aqi <= out.high)).all()
+    assert not (out.early_warning & out.watch).any()
+    assert set(out.likely_driver) <= set(aqi.P)
+print("AQI leakage and forecast checks passed")

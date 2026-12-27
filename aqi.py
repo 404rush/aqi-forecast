@@ -26,6 +26,9 @@ ROLL = ("co", "o3")                       # daily max of 8-hour means
 ID = ["station", "name", "city", "state"]
 NAMES = np.array(["Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe"])
 DAILY, OUT = ROOT / "data/aqi_daily.parquet", ROOT / "models/aqi"
+# forecast() is pinned to this model for values, warning and watch. chosen() is only for report():
+# the candidates are too close to let a rerun switch models, and only this one has every threshold.
+PRODUCTION = "lgbm_direct"
 
 def sub(p, conc):
     return np.interp(conc, P[p][2], INDEX)
@@ -279,7 +282,7 @@ def check():
           f"poor_or_worse_agreement={((m.aqi > 200) == (m.official > 200)).mean():.3f} "
           f"bias={(m.aqi - m.official).mean():.1f}")
 
-def forecast(city, allow_stale):
+def forecast(city, allow_stale, save=ROOT / "reports/aqi_forecast.csv"):
     full = table()
     origin = full[full.aqi.notna()].date.max()
     print(f"Latest data: {origin.date()} ({age_days(origin)} days old)")
@@ -287,32 +290,15 @@ def forecast(city, allow_stale):
         if not allow_stale:
             raise SystemExit("Data is stale. Rebuild from a new download, or pass --allow-stale.")
         print("WARNING: STALE DATA. This is a demo, not a current forecast.")
-    res = results()
-    alert_model, value_model = chosen(res)
-    saved = {"lgbm_direct": "direct", "lgbm_pollutant_max": None, "classifier": "clf"}
-    if alert_model not in saved or value_model not in saved:
-        raise SystemExit(f"Chosen models {alert_model}/{value_model} are baselines; no saved model.")
     out = []
     for h in HORIZONS:
+        info = json.loads((ROOT / f"reports/aqi_2026_h{h}.json").read_text())[PRODUCTION]
         base = frame(full, "aqi", h)
         rows = base[(base.date == origin) & base.lag0.notna()]
-        def predict(kind):
-            if kind == "classifier":
-                return lgb.Booster(model_file=str(OUT / f"clf_h{h}.txt")).predict(rows[COLS])
-            if kind == "lgbm_direct":
-                m = lgb.Booster(model_file=str(OUT / f"direct_h{h}.txt"))
-                return np.clip(np.expm1(rows.lag0 + m.predict(rows[COLS])).to_numpy(), 0, 500)
-            parts = []
-            for p in P:
-                r = frame(full, p, h).loc[rows.index]
-                m = lgb.Booster(model_file=str(OUT / f"{p}_h{h}.txt"))
-                c = np.expm1(r.lag0 + m.predict(r[COLS])).clip(0)
-                parts.append(np.where(r.lag0.notna(), sub(p, c), np.nan))
-            return np.fmax.reduce(np.column_stack(parts), axis=1)
-        value, score = predict(value_model), predict(alert_model)
-        lo, hi = res[2026, h][value_model]["interval"]
-        early = score >= res[2026, h][alert_model]["threshold"]
-        low_cut = res[2026, h][value_model]["watch_threshold"]
+        model = lgb.Booster(model_file=str(OUT / f"direct_h{h}.txt"))
+        value = np.clip(np.expm1(rows.lag0 + model.predict(rows[COLS])).to_numpy(), 0, 500)
+        lo, hi = info["interval"]
+        early = value >= info["threshold"]
         parts = []                                  # which pollutant is likely to control the AQI
         for p in P:
             r = frame(full, p, h).loc[rows.index]
@@ -324,7 +310,7 @@ def forecast(city, allow_stale):
             low=np.clip(np.expm1(np.log1p(value) + lo), 0, 500).round(),
             high=np.clip(np.expm1(np.log1p(value) + hi), 0, 500).round(),
             category=NAMES[np.searchsorted(INDEX[1:-1], value.round())],
-            early_warning=early, watch=~early & (score >= low_cut),
+            early_warning=early, watch=~early & (value >= info["watch_threshold"]),
             likely_driver=np.array(list(P))[np.column_stack(parts).argmax(1)]))
     total = full.station.nunique()
     print(f"{len(out[0])} of {total} stations have a valid AQI on {origin.date()}; the rest are left out.")
@@ -332,7 +318,7 @@ def forecast(city, allow_stale):
     if city:
         out = out[out.city.str.lower() == city.lower()]
         print(f"{city}: {out.name.nunique()} stations")
-    out.to_csv(ROOT / "reports/aqi_forecast.csv", index=False)
+    out.to_csv(save, index=False)
     print(out.head(12).to_string(index=False))
 
 if __name__ == "__main__":

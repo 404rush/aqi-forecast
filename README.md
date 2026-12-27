@@ -43,7 +43,7 @@ AQI (build first: it downloads a 1.2 GB hourly file):
 
 ## Which model
 On 2025, average F1 was lgbm_direct 0.7141, classifier 0.7138, ridge 0.7128, lgbm_pollutant_max 0.7116.
-**These are equal. No model is shown to be better.** LightGBM on AQI is what runs.
+**There is no clear difference between them** (no significance test was run). `forecast` is pinned\nto LightGBM on AQI.
 Ridge is a good simple choice.
 Feature importance (gain share, days +1 to +3): distance of today from its 14-day mean is first
 (37 to 51%), then season (22 to 24%). These come from the 2026-test LightGBM AQI models (trained on data
@@ -76,11 +76,17 @@ The same comparison on 2026 (onset recall / precision): slightly less recall, be
 | +3 | 32% / 40% | 31% / 43% |
 
 ## Data
-CPCB via github.com/Vonter/india-cpcb-aqi (ODbL-1.0, attribute it), release tag `dataset`.
-Downloaded 27 December 2026; data ends 16 December 2026. The release is updated in place, so a new
-download can change results. SHA-256 of the files used:
-- hourly: 5bc59aed474b5e63f68e1b3bdaca5afdd57daf6193e21b560583ab549286bbe1
-- daily: 5ef674411609aefaad85850b6022c30ed036f9762c1be4fc2e3bdd3417be08fe
+CPCB via github.com/Vonter/india-cpcb-aqi (ODbL-1.0, attribute it).
+Downloaded 27 December 2026; data ends 16 December 2026. The releases are updated in place, so a new
+download can change results. SHA-256 of the raw downloaded files (the scripts re-save the daily
+files, so their local copies can hash differently):
+
+- `cpcb-hourly-air-quality.parquet` (tag `dataset`):
+  `5bc59aed474b5e63f68e1b3bdaca5afdd57daf6193e21b560583ab549286bbe1`
+- `cpcb-daily-air-quality.parquet` (`releases/latest`, PM2.5 input):
+  `5ef674411609aefaad85850b6022c30ed036f9762c1be4fc2e3bdd3417be08fe`
+- `cpcb-daily-station-aqi.parquet` (used only by `check`):
+  `9116ad4a659a630af3f2f4881701f0f5bb96b73c985ff70e8f5ccc1ce285a583`
 
 Against CPCB's official 4 p.m. AQI (851,527 station-days): correlation 0.97, mean gap 14 points,
 same category 81%. The time windows differ. The file labels times UTC, but solar radiation peaks
@@ -111,6 +117,8 @@ at 12:00, so they are read as IST.
 | day+3 | 12.8 / 14.9 | 0.63 / 0.64 | 0.61 / 0.57 | 23% (51%) / 5% (31%) / 26% (42%) |
 
 ## Limits and future work
+- The saved models, including the live PM2.5 ones, learn only from targets before 2025. 2025 sets
+  early stopping, thresholds and ranges. They are not refitted on newer data.
 - No live AQI. It needs hourly OpenAQ data for seven pollutants with checked units.
 - Offline output is a demo because the data is old.
 - weather.py and the OpenAQ calls were not run against the real APIs.
