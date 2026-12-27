@@ -22,4 +22,18 @@ assert list(category(np.array([30, 31, 90, 91, 251]))) == ["Good", "Satisfactory
 wx = pd.DataFrame({"date": days, "city": "c", "state": "t", **{c: np.arange(30.0) for c in WX}})
 w = frame(d, 2, wx)
 assert w.loc[0, "now_wind"] == 0 and w.loc[0, "tgt_wind"] == 2 and set(columns(True)) <= set(w)
+import live
+st = pd.DataFrame({"name": ["Pusa, Delhi - DPCC", "Pusa, Delhi - IITM", "ITO, Delhi - CPCB"]})
+m = live.matcher(st)
+assert m("Pusa, Delhi - IITM").name.endswith("IITM") and m("Pusa, Delhi-DPCC").name.endswith("DPCC")
+assert m("Pusa, Delhi") is None and m("Pusa, Delhi - IMD") is None
+assert m("ITO, Delhi").name.startswith("ITO")
+
+# parity: a 20-day live window must give the same origin-day features as full history
+long = pd.DataFrame(dict(station="s", name="n", city="c", state="t", pm10=50.0,
+                         date=pd.date_range("2025-01-01", periods=90),
+                         pm25=np.random.default_rng(0).uniform(20, 200, 90)))
+full, short = features(clean(long)).tail(1), features(clean(long.tail(20))).tail(1)
+np.testing.assert_allclose(full[BASE[:12]], short[BASE[:12]])
+assert is_poor(90.4) == (category(np.array([90.4]))[0] == "Poor")
 print("all checks passed")

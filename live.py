@@ -18,7 +18,30 @@ def api(path, **params):
     return r.json()["results"]
 
 def norm(s):
-    return re.sub(r"[^a-z0-9]", "", s.lower().split(" - ")[0])
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+def base(s):
+    """Name without the agency suffix."""
+    return norm(re.sub(r"\s*-\s*[A-Za-z]+\s*$", "", s))
+
+def unique(pairs):
+    seen = {}
+    for k, v in pairs:
+        seen[k] = None if k in seen else v
+    return {k: v for k, v in seen.items() if v is not None}
+
+def matcher(stations):
+    """Full name (with agency) first; agency-free only when that is unambiguous."""
+    rows = list(stations.itertuples(index=False))
+    full = unique((norm(r.name), r) for r in rows)
+    short = unique((base(r.name), r) for r in rows)
+    def match(name):
+        if norm(name) in full:
+            return full[norm(name)]
+        if norm(name) == base(name):          # the API name carries no agency
+            return short.get(base(name))
+        return None
+    return match
 
 def openaq_history(stations):
     """Last 20 complete days for stations matched to CPCB names."""
@@ -29,13 +52,13 @@ def openaq_history(stations):
         if len(batch) < 1000:
             break
         page += 1
-    lookup = {norm(r.name): r for r in stations.itertuples(index=False)}
+    match = matcher(stations)
     today = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize()
     rows, seen = [], set()
     # newest first: OpenAQ keeps dead duplicates of many stations
     locs.sort(key=lambda l: (l.get("datetimeLast") or {}).get("utc", ""), reverse=True)
     for loc in locs:
-        st = lookup.get(norm(loc["name"]))
+        st = match(loc["name"])
         if st is None or st.station in seen:
             continue
         seen.add(st.station)
@@ -55,6 +78,7 @@ def openaq_history(stations):
         for day, v in series.items():
             rows.append(dict(station=st.station, name=st.name, city=st.city, state=st.state,
                              date=day, pm25=v.get("pm25", np.nan), pm10=v.get("pm10", np.nan)))
+    print(f"Matched {len(seen)} of {len(stations)} CPCB stations on OpenAQ")
     if not rows:
         raise SystemExit("No OpenAQ data matched. Check the city name and the station matching.")
     return pd.DataFrame(rows)
@@ -63,9 +87,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--city")
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--weather", action="store_true", help="use models/weather/")
+    ap.add_argument("--refresh", action="store_true", help="download the CPCB file again")
+    ap.add_argument("--allow-stale", action="store_true", help="forecast from old data (demo)")
     a = ap.parse_args()
-    meta = json.loads((ROOT / "models/meta.json").read_text())
-    hist = load_history()
+    models = ROOT / "models" / ("weather" if a.weather else "")
+    meta = json.loads((models / "meta.json").read_text())
+    hist = load_history(a.refresh)
     if a.city:
         states = hist[hist.city.str.lower() == a.city.lower()].state.unique()
         if len(states) == 0:
@@ -76,7 +104,13 @@ def main():
     else:
         recent = openaq_history(hist[["station", "name", "city", "state"]].drop_duplicates("station"))
     d = features(clean(recent))
-    origin = d.date.max()
+    origin = d[d.pm25.notna()].date.max()
+    age = age_days(origin)
+    print(f"Latest data: {origin.date()} ({age} days old)")
+    if age > 2:
+        if not a.allow_stale:
+            raise SystemExit("Data is stale. Use --refresh, run live, or pass --allow-stale for a demo.")
+        print("WARNING: STALE DATA. These target dates are not a current forecast.")
     wx = None
     if meta["weather"]:
         if a.offline:
@@ -86,22 +120,24 @@ def main():
             wx = weather.live(d[["city", "state"]].drop_duplicates().itertuples(index=False))
     out = []
     for h in HORIZONS:
+        cut = meta["results"][f"day+{h}"]["alert_threshold"]
         x = frame(d, h, wx)
         x = x[(x.date == origin) & x.lag0.notna()]
-        model = lgb.Booster(model_file=str(ROOT / f"models/h{h}.txt"))
+        if meta["weather"] and x[["now_wind", "tgt_wind"]].isna().any().any():
+            raise SystemExit(f"Weather is missing for day+{h}. Run weather.py for this city and dates.")
+        model = lgb.Booster(model_file=str(models / f"h{h}.txt"))
         z = x.lag0 + model.predict(x[meta["columns"]])
         lo, hi = meta["results"][f"day+{h}"]["interval"]
         pm = np.expm1(z).clip(0)
         out.append(x[["city", "name", "target_date"]].assign(
             pm25=pm.round(1), low=np.expm1(z + lo).clip(0).round(1),
             high=np.expm1(z + hi).round(1), sub_index=sub_index(pm).round(),
-            category=category(pm)))
+            category=category(pm), alert=np.asarray(pm) >= cut))
     res = pd.concat(out)
     if a.city:
         res = res[res.city.str.lower() == a.city.lower()]
     res = res.sort_values(["city", "name", "target_date"])
     res.to_csv(ROOT / "reports/forecast.csv", index=False)
-    print(f"Data up to {origin.date()}")
     print(res.head(30).to_string(index=False))
 
 if __name__ == "__main__":

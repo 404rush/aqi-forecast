@@ -18,9 +18,16 @@ def sub_index(pm):
 def category(pm):
     return np.array(NAMES)[np.searchsorted(CONC[1:-1], np.round(pm), side="left")]
 
-def load_history():
+def is_poor(pm):
+    """Poor or worse, rounded the same way as category()."""
+    return np.round(pm) > 90
+
+def age_days(date):
+    return (pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize() - date).days
+
+def load_history(refresh=False):
     path = ROOT / "data/cpcb_daily.parquet"
-    if not path.exists():
+    if refresh or not path.exists():
         path.parent.mkdir(exist_ok=True)
         pd.read_parquet(URL).to_parquet(path)
     d = pd.read_parquet(path).rename(columns={
