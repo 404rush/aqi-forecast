@@ -3,7 +3,7 @@
 Forecasts each station's CPCB AQI 1 to 3 days ahead. Poor or worse means AQI over 200.
 
 ## Result
-| Year | Day | MAE: LightGBM / ridge / persistence | F1: LightGBM / persistence | Recall / precision | Onset recall / precision | 80% range coverage (Poor days) |
+| Year | Day | MAE: LightGBM / ridge / persistence | F1: LightGBM / persistence | Recall / precision | Onset recall / precision | 80% range coverage: all days (Poor days) |
 |---|---|---|---|---|---|---|
 | 2025 | +1 | 19.5 / 19.9 / 20.8 | 0.77 / 0.75 | 0.76 / 0.77 | 15% / 51% | 81% (73%) |
 | 2025 | +2 | 24.7 / 25.0 / 27.8 | 0.70 / 0.67 | 0.71 / 0.69 | 22% / 49% | 81% (70%) |
@@ -28,15 +28,17 @@ AQI = worst sub-index of PM2.5, PM10, NO2, SO2, NH3 (24 h mean), CO and ozone (m
 ## Which model
 On 2025, average F1 was lgbm_direct 0.7141, classifier 0.7138, ridge 0.7128, lgbm_pollutant_max 0.7116.
 **These are equal. No model is shown to be better.** LightGBM on AQI is what runs.
-Ridge is a good simple choice. The pollutant-max models show which pollutant is likely to control
+Ridge is a good simple choice.
+Feature importance (gain share, days +1 to +3): distance of today from its 14-day mean is first
+(37 to 51%), then season (22 to 24%). The pollutant-max models show which pollutant is likely to control
 the AQI (`likely_driver`); this can differ from what the direct model would imply.
 
 ## Output columns
 - `category` is the band of the point forecast.
 - `early_warning` uses a threshold tuned for F1, below 200. It can be True when `category` is not
   Poor. That is intended.
-- `watch` is a lower threshold on the same model, for days without an early warning. Expect many
-  false alarms.
+- `watch` is a lower threshold on the same model, for days without an early warning. About 1 in 3
+  watch-only days becomes Poor (30 to 35% across test years).
 
 Watch rule test on 2025 (onset recall / precision):
 
@@ -47,6 +49,14 @@ Watch rule test on 2025 (onset recall / precision):
 | +3 | 28% / 45% | 33% / 41% | 34% / 42% |
 
 The lower model threshold was as good or better on 2025, so it replaced the 7-day mean rule.
+
+The same comparison on 2026 (onset recall / precision): slightly less recall, better precision.
+
+| Day | Warning plus 7-day mean rule | Warning plus model threshold rule |
+|---|---|---|
+| +1 | 33% / 32% | 32% / 38% |
+| +2 | 35% / 38% | 33% / 41% |
+| +3 | 32% / 40% | 31% / 43% |
 
 ## Run
     pip install -r requirements.txt
@@ -69,7 +79,7 @@ same category 81%. The time windows differ. The file labels times UTC, but solar
 at 12:00, so they are read as IST.
 
 ## Earlier years (walk-forward)
-| Year | Day | MAE: LightGBM / ridge / persistence | F1: LightGBM / persistence | Recall / precision | Onset recall / precision | 80% range coverage (Poor days) |
+| Year | Day | MAE: LightGBM / ridge / persistence | F1: LightGBM / persistence | Recall / precision | Onset recall / precision | 80% range coverage: all days (Poor days) |
 |---|---|---|---|---|---|---|
 | 2023 | +1 | 23.1 / 24.0 / 24.3 | 0.79 / 0.78 | 0.82 / 0.76 | 24% / 47% | 81% (78%) |
 | 2023 | +2 | 29.8 / 30.6 / 32.6 | 0.73 / 0.71 | 0.78 / 0.69 | 32% / 46% | 81% (76%) |
@@ -86,7 +96,7 @@ at 12:00, so they are read as IST.
 
 2026 test, no weather. Warning threshold picked on 2025.
 
-| Horizon | MAE model / persistence | Warning recall / precision | Persistence | Onset recall (precision): alert / persistence alert / 7-day mean |
+| Horizon | MAE model / persistence | Warning recall / precision | Persistence | Onset recall (precision): warning / persistence warning / 7-day mean |
 |---|---|---|---|---|
 | day+1 | 9.4 / 10.1 | 0.75 / 0.71 | 0.74 / 0.69 | 21% (47%) / 8% (37%) / 27% (30%) |
 | day+2 | 11.8 / 13.3 | 0.67 / 0.65 | 0.67 / 0.58 | 25% (48%) / 11% (31%) / 28% (40%) |
