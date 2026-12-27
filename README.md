@@ -25,12 +25,29 @@ Most new Poor episodes are still missed. The range is less reliable on the days 
 AQI = worst sub-index of PM2.5, PM10, NO2, SO2, NH3 (24 h mean), CO and ozone (max 8 h mean), with
 16 hours of data and 3 pollutants including a PM. Lead (Pb) is not in the dataset. Days are IST.
 
+## Run
+    git clone https://github.com/404rush/aqi-forecast && cd aqi-forecast
+    pip install -r requirements.txt
+    python test_project.py                                  # no download
+    python live.py --offline --city Delhi --allow-stale     # PM2.5 demo, 58 MB download
+
+AQI (build first: it downloads a 1.2 GB hourly file):
+
+    python aqi.py build
+    python aqi.py forecast --city Delhi --allow-stale
+    python aqi.py check       # against official CPCB AQI
+    python aqi.py report      # the saved results
+
+`python aqi.py evaluate` skips folds that already have a report in `reports/`. To rerun all of them
+(about 20 min on one core), delete `reports/aqi_20*.json` first.
+
 ## Which model
 On 2025, average F1 was lgbm_direct 0.7141, classifier 0.7138, ridge 0.7128, lgbm_pollutant_max 0.7116.
 **These are equal. No model is shown to be better.** LightGBM on AQI is what runs.
 Ridge is a good simple choice.
 Feature importance (gain share, days +1 to +3): distance of today from its 14-day mean is first
-(37 to 51%), then season (22 to 24%). The pollutant-max models show which pollutant is likely to control
+(37 to 51%), then season (22 to 24%). These come from the 2026-test LightGBM AQI models (trained on data
+before 2025). Gain share does not show cause. The pollutant-max models show which pollutant is likely to control
 the AQI (`likely_driver`); this can differ from what the direct model would imply.
 
 ## Output columns
@@ -57,15 +74,6 @@ The same comparison on 2026 (onset recall / precision): slightly less recall, be
 | +1 | 33% / 32% | 32% / 38% |
 | +2 | 35% / 38% | 33% / 41% |
 | +3 | 32% / 40% | 31% / 43% |
-
-## Run
-    pip install -r requirements.txt
-    python test_project.py
-    python aqi.py build       # downloads a 1.2 GB hourly file
-    python aqi.py check       # against official CPCB AQI
-    python aqi.py evaluate    # about 20 min on one core; resumable
-    python aqi.py report
-    python aqi.py forecast --city Delhi --allow-stale
 
 ## Data
 CPCB via github.com/Vonter/india-cpcb-aqi (ODbL-1.0, attribute it), release tag `dataset`.
@@ -108,3 +116,7 @@ at 12:00, so they are read as IST.
 - weather.py and the OpenAQ calls were not run against the real APIs.
 - CPCB and OpenAQ parity is untested.
 - Satellite AOD, fires and static map layers are not used.
+
+## License
+Code: MIT (`LICENSE`). CPCB data, and data files derived from it in `reports/`: ODbL-1.0
+(`LICENSE-DATA.md`).

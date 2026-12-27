@@ -1,4 +1,4 @@
-city,name,target_date,pm25,low,high,sub_index,category,alert
+city,name,target_date,pm25,low,high,sub_index,category,early_warning
 Delhi,"Alipur, Delhi - DPCC",2026-12-17,200.4,140.8,271.7,362.0,Very Poor,True
 Delhi,"Alipur, Delhi - DPCC",2026-12-18,176.2,111.8,258.9,343.0,Very Poor,True
 Delhi,"Alipur, Delhi - DPCC",2026-12-19,159.6,96.8,242.7,330.0,Very Poor,True

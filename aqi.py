@@ -54,7 +54,9 @@ def build(start=2019):
     path = ROOT / "data/hourly.parquet"
     if not path.exists():
         import urllib.request
-        urllib.request.urlretrieve(BASE_URL + "cpcb-hourly-air-quality.parquet", path)
+        part = path.with_suffix(".part")          # an interrupted download is not reused
+        urllib.request.urlretrieve(BASE_URL + "cpcb-hourly-air-quality.parquet", part)
+        part.replace(path)
     tz = pq.ParquetFile(path).schema_arrow.field("Timestamp").type.tz
     cols = ["Station ID", "Station Name", "City", "State", "Timestamp"] + [v[0] for v in P.values()]
     days, info = [], []

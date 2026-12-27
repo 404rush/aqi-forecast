@@ -1,0 +1,5 @@
+data/
+__pycache__/
+*.part
+models/weather/
+models/base_same_rows/

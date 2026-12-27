@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).parent
+for folder in ("data", "models", "reports"):      # a fresh clone has no data/
+    (ROOT / folder).mkdir(exist_ok=True)
 URL = "https://github.com/Vonter/india-cpcb-aqi/releases/latest/download/cpcb-daily-air-quality.parquet"
 HORIZONS = (1, 2, 3)
 WX = ["temp", "rh", "wind", "u", "v", "rain", "blh"]
