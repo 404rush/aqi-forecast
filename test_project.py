@@ -124,6 +124,9 @@ rec = [dict(state="S", city="C", station="A", pollutant_id=p, avg_value=v, last_
 t = now.current_aqi(rec, pd.Timestamp("2027-01-02 07:00"))
 assert t.aqi[0] == 210 and t.category[0] == "Poor" and t.main_pollutant[0] == "PM2.5"
 assert now.current_aqi(rec, pd.Timestamp("2027-01-03 07:00")).empty, "old readings are dropped"
-html = page.build(pd.DataFrame({"city": ["<b>x"]}), t)
-assert "AQI now" in html and "&lt;b&gt;x" in html
+fc = pd.DataFrame([dict(city="<b>x", name="n", target_date="2027-01-02", pm25=95.0,
+                        category="Poor", early_warning=True)])
+html = page.build(fc, t)
+assert "AQI now" in html and "&lt;b&gt;x" in html and "<b>x" not in html
+assert "1 of 1 stations forecast Poor or worse" in html
 print("network and page checks passed")
