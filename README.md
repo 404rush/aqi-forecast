@@ -41,6 +41,17 @@ AQI (build first: it downloads a 1.2 GB hourly file):
 `python aqi.py evaluate` skips folds that already have a report in `reports/`. To rerun all of them
 (about 20 min on one core), delete `reports/aqi_20*.json` first.
 
+## Web page and automation
+`.github/workflows/forecast.yml` runs each day at about 07:00 IST. It tests, gets live data, builds the
+page (`site.py`) and deploys it to GitHub Pages. Add these repository secrets:
+
+- `OPENAQ_API_KEY`: required, for the PM2.5 forecast.
+- `DATA_GOV_API_KEY`: optional, from data.gov.in, for the current AQI table (`now.py`).
+
+Each run keeps its forecast as a workflow artifact for 90 days.
+To compare weather features, run the `weather-experiment` workflow from the Actions tab.
+The page forecasts PM2.5 only. The AQI forecast is still offline.
+
 ## Which model
 On 2025, average F1 was lgbm_direct 0.7141, classifier 0.7138, ridge 0.7128, lgbm_pollutant_max 0.7116.
 **There is no clear difference between them** (no significance test was run). `forecast` is pinned\nto LightGBM on AQI.

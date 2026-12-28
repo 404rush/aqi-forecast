@@ -11,13 +11,19 @@ from core import *
 API = "https://api.openaq.org/v3"
 
 def api(path, **params):
+    """Retries rate limits, server errors and network errors. Other errors raise at once."""
     for wait in (5, 30, 90, None):
-        r = requests.get(API + path, params=params, timeout=60,
-                         headers={"X-API-Key": os.environ["OPENAQ_API_KEY"]})
-        if r.status_code not in (429, 500, 502, 503, 504) or wait is None:
-            r.raise_for_status()
-            time.sleep(1.1)
-            return r.json()["results"]
+        try:
+            r = requests.get(API + path, params=params, timeout=60,
+                             headers={"X-API-Key": os.environ["OPENAQ_API_KEY"]})
+        except (requests.ConnectionError, requests.Timeout):
+            if wait is None:
+                raise
+        else:
+            if r.status_code not in (429, 500, 502, 503, 504) or wait is None:
+                r.raise_for_status()
+                time.sleep(1.1)                  # stay under the free rate limit
+                return r.json()["results"]
         time.sleep(wait)
 
 def norm(s):
@@ -57,31 +63,41 @@ def openaq_history(stations):
         page += 1
     match = matcher(stations)
     today = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize()
-    rows, seen = [], set()
+    rows, seen, failed = [], set(), []
     # newest first: OpenAQ keeps dead duplicates of many stations
     locs.sort(key=lambda l: (l.get("datetimeLast") or {}).get("utc", ""), reverse=True)
     for loc in locs:
         st = match(loc["name"])
         if st is None or st.station in seen:
             continue
-        seen.add(st.station)
         series = {}
-        for s in loc["sensors"]:
-            p = s["parameter"]["name"]
-            if p not in ("pm25", "pm10"):
-                continue
-            res = api(f"/sensors/{s['id']}/days", limit=100,
-                      date_from=str((today - pd.Timedelta(days=20)).date()),
-                      date_to=str(today.date()))
-            for x in res:
-                day = pd.Timestamp(x["period"]["datetimeFrom"]["local"][:10])
-                # require 16 of 24 hours of data
-                if day < today and (x.get("coverage") or {}).get("percentComplete", 100) >= 66:
-                    series.setdefault(day, {})[p] = x["value"]
+        try:
+            for s in loc["sensors"]:
+                p = s["parameter"]["name"]
+                if p not in ("pm25", "pm10"):
+                    continue
+                res = api(f"/sensors/{s['id']}/days", limit=100,
+                          date_from=str((today - pd.Timedelta(days=20)).date()),
+                          date_to=str(today.date()))
+                for x in res:
+                    day = pd.Timestamp(x["period"]["datetimeFrom"]["local"][:10])
+                    # require 16 of 24 hours of data
+                    if day < today and (x.get("coverage") or {}).get("percentComplete", 100) >= 66:
+                        series.setdefault(day, {})[p] = x["value"]
+        except requests.RequestException as e:
+            code = getattr(e.response, "status_code", None)
+            if code in (401, 403):               # a bad key fails every station: stop
+                raise
+            failed.append(st.name)               # a duplicate listing may still work
+            continue
+        seen.add(st.station)
         for day, v in series.items():
             rows.append(dict(station=st.station, name=st.name, city=st.city, state=st.state,
                              date=day, pm25=v.get("pm25", np.nan), pm10=v.get("pm10", np.nan)))
-    print(f"Matched {len(seen)} of {len(stations)} CPCB stations on OpenAQ")
+    lost = set(failed) - {r["name"] for r in rows}
+    print(f"Matched {len(seen)} of {len(stations)} CPCB stations on OpenAQ; {len(lost)} failed")
+    if len(lost) > 0.1 * (len(seen) + len(lost)):
+        raise SystemExit("More than 10% of stations failed. Not publishing a partial forecast.")
     if not rows:
         raise SystemExit("No OpenAQ data matched. Check the city name and the station matching.")
     return pd.DataFrame(rows)

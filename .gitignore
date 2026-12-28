@@ -3,3 +3,6 @@ __pycache__/
 *.part
 models/weather/
 models/base_same_rows/
+reports/current_aqi.csv
+_site/
+EXPLANATION.md

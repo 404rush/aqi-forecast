@@ -31,6 +31,8 @@ def best_threshold(y, p):
 
 def fit(x, cols, out, h, rounds):
     tr = x[x.target_date < VAL]
+    if len(tr) < 1000:
+        raise SystemExit(f"Only {len(tr)} training rows. Check that the weather file has all variables.")
     va = x[(x.date >= VAL) & (x.target_date < TEST)]
     te = x[x.date >= TEST]
     model = lgb.train(
@@ -49,6 +51,8 @@ def fit(x, cols, out, h, rounds):
     r = {"n_train": len(tr), "n_test": len(te), "alert_threshold": threshold,
          "interval": [float(lo), float(hi)],
          "interval_coverage": float(((np.log1p(te.y) >= z + lo) & (np.log1p(te.y) <= z + hi)).mean()),
+         # 2025 scores: use these to choose, so that 2026 does not drive changes
+         "val_alert": scores(va.y, np.expm1(z_va).clip(0), np.expm1(va.lag0), threshold),
          "model": scores(te.y, pred, today),
          "model_alert": scores(te.y, pred, today, threshold),
          "persistence": scores(te.y, today, today),

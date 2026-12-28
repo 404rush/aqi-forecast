@@ -82,3 +82,48 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not (out.early_warning & out.watch).any()
     assert set(out.likely_driver) <= set(aqi.P)
 print("AQI leakage and forecast checks passed")
+
+# network code, with fake responses
+import requests, now
+from unittest import mock
+import importlib.util
+spec = importlib.util.spec_from_file_location("page", Path(__file__).parent / "site.py")
+page = importlib.util.module_from_spec(spec); spec.loader.exec_module(page)
+
+class Reply:
+    def __init__(self, code, results=()):
+        self.status_code, self.results = code, list(results)
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(response=self)
+    def json(self):
+        return {"results": self.results}
+
+with mock.patch.dict("os.environ", {"OPENAQ_API_KEY": "x"}), mock.patch.object(live.time, "sleep"):
+    with mock.patch.object(live.requests, "get",
+                           side_effect=[requests.ConnectionError(), Reply(429), Reply(200, [1])]):
+        assert live.api("/x") == [1]
+
+    today = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize()
+    stations = pd.DataFrame([dict(station=f"s{i}", name=f"Site {i}, C - X", city="c", state="t")
+                             for i in range(20)])
+    def fake_api(path, **params):
+        if path == "/locations":
+            return [{"name": f"Site {i}, C - X", "sensors": [{"id": i, "parameter": {"name": "pm25"}}]}
+                    for i in range(20)]
+        if path == "/sensors/0/days":
+            raise requests.HTTPError(response=Reply(500))
+        day = str((today - pd.Timedelta(days=1)).date())
+        return [{"value": 50, "period": {"datetimeFrom": {"local": day}}}]
+    with mock.patch.object(live, "api", fake_api):
+        assert live.openaq_history(stations).station.nunique() == 19, "one bad station is skipped"
+
+stamp = "02-01-2027 06:00:00"
+rec = [dict(state="S", city="C", station="A", pollutant_id=p, avg_value=v, last_update=stamp)
+       for p, v in (("PM2.5", "210"), ("NO2", "40"), ("CO", "30"), ("SO2", "NA"))]
+t = now.current_aqi(rec, pd.Timestamp("2027-01-02 07:00"))
+assert t.aqi[0] == 210 and t.category[0] == "Poor" and t.main_pollutant[0] == "PM2.5"
+assert now.current_aqi(rec, pd.Timestamp("2027-01-03 07:00")).empty, "old readings are dropped"
+html = page.build(pd.DataFrame({"city": ["<b>x"]}), t)
+assert "AQI now" in html and "&lt;b&gt;x" in html
+print("network and page checks passed")
