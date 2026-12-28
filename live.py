@@ -11,11 +11,14 @@ from core import *
 API = "https://api.openaq.org/v3"
 
 def api(path, **params):
-    r = requests.get(API + path, params=params, timeout=60,
-                     headers={"X-API-Key": os.environ["OPENAQ_API_KEY"]})
-    r.raise_for_status()
-    time.sleep(1.1)                      # stay under the free rate limit
-    return r.json()["results"]
+    for wait in (5, 30, 90, None):
+        r = requests.get(API + path, params=params, timeout=60,
+                         headers={"X-API-Key": os.environ["OPENAQ_API_KEY"]})
+        if r.status_code not in (429, 500, 502, 503, 504) or wait is None:
+            r.raise_for_status()
+            time.sleep(1.1)
+            return r.json()["results"]
+        time.sleep(wait)
 
 def norm(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
