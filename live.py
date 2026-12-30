@@ -64,6 +64,10 @@ def openaq_history(stations):
     match = matcher(stations)
     today = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize()
     rows, seen, failed = [], set(), []
+    # shows whether a data lag is in the source or in OpenAQ's daily roll-up
+    last = sorted((l.get("datetimeLast") or {}).get("utc", "")[:10] for l in locs if match(l["name"]))
+    if last:
+        print(f"OpenAQ stations last reported: newest {last[-1]}, median {last[len(last) // 2]}")
     # newest first: OpenAQ keeps dead duplicates of many stations
     locs.sort(key=lambda l: (l.get("datetimeLast") or {}).get("utc", ""), reverse=True)
     for loc in locs:
@@ -102,71 +106,88 @@ def openaq_history(stations):
         raise SystemExit("No OpenAQ data matched. Check the city name and the station matching.")
     return pd.DataFrame(rows)
 
+def predict(d, origin, models, wx=None):
+    """One row per station and horizon. A weather model skips stations without weather."""
+    meta = json.loads((models / "meta.json").read_text())
+    out = []
+    for h in HORIZONS:
+        r = meta["results"][f"day+{h}"]
+        x = frame(d, h, wx)
+        x = x[(x.date == origin) & x.lag0.notna()]
+        if meta["weather"]:
+            x = x[x[WX_REQUIRED].notna().all(axis=1)]
+        if x.empty:
+            continue
+        model = lgb.Booster(model_file=str(models / f"h{h}.txt"))
+        z = x.lag0 + model.predict(x[meta["columns"]])
+        lo, hi = r["interval"]
+        pm = np.expm1(z).clip(0)
+        out.append(x[["station", "city", "name", "target_date"]].assign(
+            pm25=pm.round(1), low=np.expm1(z + lo).clip(0).round(1),
+            high=np.expm1(z + hi).round(1), sub_index=sub_index(pm).round(),
+            category=category(pm), early_warning=np.asarray(pm) >= r["alert_threshold"]))
+    return pd.concat(out, ignore_index=True) if out else None
+
+def combine(base, weather_rows):
+    """Weather forecast where there is one. pm25_base is kept so both can be scored later."""
+    res = base.assign(model="base", pm25_base=base.pm25)
+    if weather_rows is None:
+        return res
+    key = ["station", "target_date"]
+    better = weather_rows.assign(model="weather").merge(res[key + ["pm25_base"]], on=key)
+    used = res.set_index(key).index.isin(better.set_index(key).index)
+    return pd.concat([better, res[~used]], ignore_index=True)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--city")
     ap.add_argument("--offline", action="store_true")
-    ap.add_argument("--weather", action="store_true", help="use models/weather/")
+    ap.add_argument("--no-weather", action="store_true")
     ap.add_argument("--refresh", action="store_true", help="download the CPCB file again")
     ap.add_argument("--allow-stale", action="store_true", help="forecast from old data (demo)")
     a = ap.parse_args()
-    models = ROOT / "models" / ("weather" if a.weather else "")
-    meta = json.loads((models / "meta.json").read_text())
     hist = load_history(a.refresh)
     if a.city:
         states = hist[hist.city.str.lower() == a.city.lower()].state.unique()
         if len(states) == 0:
             raise SystemExit(f"Unknown city: {a.city}")
         hist = hist[hist.state.isin(states)]
+    stations = hist[["station", "name", "city", "state"]].drop_duplicates("station")
     if a.offline:
         recent = hist[hist.date > hist.date.max() - pd.Timedelta(days=30)]
     else:
-        recent = openaq_history(hist[["station", "name", "city", "state"]].drop_duplicates("station"))
+        recent = openaq_history(stations)
     d = features(clean(recent))
     origin = d[d.pm25.notna()].date.max()
-    have = d[(d.date == origin) & d.pm25.notna()].station.nunique()
-    print(f"{have} of {d.station.nunique()} stations have data on {origin.date()}; the rest are left out.")
     age = age_days(origin)
     print(f"Latest data: {origin.date()} ({age} days old)")
     if age > 2:
         if not a.allow_stale:
             raise SystemExit("Data is stale. Use --refresh, run live, or pass --allow-stale for a demo.")
         print("WARNING: STALE DATA. These target dates are not a current forecast.")
-    wx = None
-    if meta["weather"]:
-        if a.offline:
-            wx = pd.read_parquet(ROOT / "data/weather.parquet")
-        else:
-            import weather
-            wx = weather.live(d[["city", "state"]].drop_duplicates().itertuples(index=False))
-    out = []
-    for h in HORIZONS:
-        cut = meta["results"][f"day+{h}"]["alert_threshold"]
-        x = frame(d, h, wx)
-        x = x[(x.date == origin) & x.lag0.notna()]
-        if meta["weather"]:
-            gap = x[WX_REQUIRED].isna().any(axis=1)
-            if gap.any():
-                print(f"day+{h}: skipped, weather missing: {', '.join(sorted(x[gap].city.unique()))}")
-                x = x[~gap]
-            if x.empty:
-                continue
-        model = lgb.Booster(model_file=str(models / f"h{h}.txt"))
-        z = x.lag0 + model.predict(x[meta["columns"]])
-        lo, hi = meta["results"][f"day+{h}"]["interval"]
-        pm = np.expm1(z).clip(0)
-        out.append(x[["city", "name", "target_date"]].assign(
-            pm25=pm.round(1), low=np.expm1(z + lo).clip(0).round(1),
-            high=np.expm1(z + hi).round(1), sub_index=sub_index(pm).round(),
-            category=category(pm), early_warning=np.asarray(pm) >= cut))
-    if not out:
-        raise SystemExit("Nothing to forecast: no city had complete inputs.")
-    res = pd.concat(out)
+    base = predict(d, origin, ROOT / "models")
+    if base is None:
+        raise SystemExit("Nothing to forecast: no station had complete inputs.")
+
+    better = None
+    if not (a.offline or a.no_weather):
+        import weather
+        pairs = d[d.city.isin(WEATHER_CITIES)][["city", "state"]].drop_duplicates()
+        try:
+            wx = weather.live(pairs.itertuples(index=False))
+            better = predict(d, origin, ROOT / "models/weather", wx)
+        except (requests.RequestException, ValueError, KeyError) as e:
+            print(f"::warning title=Weather missing::{type(e).__name__}; using the no-weather model")
+    res = combine(base, better)
     if a.city:
         res = res[res.city.str.lower() == a.city.lower()]
-    res = res.sort_values(["city", "name", "target_date"])
+    res = res.sort_values(["city", "name", "station", "target_date"])
     res.to_csv(ROOT / "reports/forecast.csv", index=False)
-    print(res.head(30).to_string(index=False))
+    info = dict(origin=str(origin.date()), total=int(len(stations)),
+                forecast=int(res.station.nunique()),
+                weather=int(res[res.model == "weather"].station.nunique()))
+    (ROOT / "reports/coverage.json").write_text(json.dumps(info))
+    print(info)
 
 if __name__ == "__main__":
     main()

@@ -1,8 +1,8 @@
 data/
 __pycache__/
 *.part
-models/weather/
-models/base_same_rows/
+models/base_same_rows/*.txt
 reports/current_aqi.csv
 _site/
 EXPLANATION.md
+reports/coverage.json

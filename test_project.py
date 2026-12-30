@@ -128,5 +128,34 @@ fc = pd.DataFrame([dict(city="<b>x", name="n", target_date="2027-01-02", pm25=95
                         category="Poor", early_warning=True)])
 html = page.build(fc, t)
 assert "AQI now" in html and "&lt;b&gt;x" in html and "<b>x" not in html
-assert "1 of 1 stations forecast Poor or worse" in html
+assert "1 of 1 station forecast Poor or worse" in html and "1 stations" not in html
+assert "61–90" in html and "data.gov.in." in html and "not yet measured" in html
+late = page.build(pd.concat([fc, fc.assign(target_date="2027-01-04")]), None,
+                  now=pd.Timestamp("2027-01-03 07:00", tz="Asia/Kolkata"))
+assert "on 04 January" in late and "<br>past" in late and "data.gov.in" not in late
 print("network and page checks passed")
+
+# weather forecasts replace the base ones only where weather exists
+series = pd.DataFrame([dict(station=i, name=i, city=c, state=st, date=day, pm25=v, pm10=80.0)
+                       for i, c, st in (("a", "Delhi", "Delhi"), ("b", "Elsewhere", "X"))
+                       for v, day in zip(rng.uniform(20, 200, 20), pd.date_range("2027-01-01", periods=20))])
+d = features(clean(series))
+wx = pd.DataFrame({"date": pd.date_range("2027-01-01", periods=30), "city": "Delhi", "state": "Delhi",
+                   **{c: 1.0 for c in WX}})
+end = d.date.max()
+base = live.predict(d, end, ROOT / "models")
+both = live.combine(base, live.predict(d, end, ROOT / "models/weather", wx))
+assert len(both) == 6 and set(both[both.station == "a"].model) == {"weather"}
+assert set(both[both.station == "b"].model) == {"base"} and both.pm25_base.notna().all()
+assert len(live.combine(base, None)) == 6
+
+# scoring the forecast log
+import score
+with tempfile.TemporaryDirectory() as tmp:
+    both.to_csv(Path(tmp) / "2027-01-22.csv", index=False)      # issued 2 days after the data
+    truth = pd.DataFrame([dict(station=i, date=day, pm25=100.0) for i in ("a", "b")
+                          for day in pd.date_range("2027-01-19", periods=8)])
+    scored = score.join(tmp, truth)
+    assert set(scored.lead) == {0, 1} and len(scored) == 4, "dates before the issue date are not forecasts"
+    assert score.summary(scored).weather_n.tolist() == [1, 1]
+print("weather, coverage and scoring checks passed")

@@ -53,14 +53,25 @@ def current_aqi(records, now):
                         updated=g.updated.max().strftime("%d %b %H:%M")))
     return pd.DataFrame(out)
 
+def warn(message):
+    """Shows on the workflow run page, so a skipped table is not silent."""
+    print(f"::warning title=AQI now is missing::{message}")
+
 if __name__ == "__main__":
     key = os.environ.get("DATA_GOV_API_KEY")
     if not key:
-        print("DATA_GOV_API_KEY is not set: skipping current AQI.")
+        warn("The DATA_GOV_API_KEY secret is not set.")
         sys.exit(0)
     now = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
-    table = current_aqi(fetch(key), now)
-    if table.empty:
-        raise SystemExit("No station had a recent, valid AQI.")
+    try:
+        records = fetch(key)
+        print(len(records), "records; first:", records[:1])
+        table = current_aqi(records, now)
+        if table.empty:
+            stamps = sorted({r.get("last_update", "") for r in records})[-3:]
+            raise SystemExit(f"{len(records)} records, none usable. Latest last_update: {stamps}")
+    except BaseException as e:            # includes SystemExit: report it, then fail the step
+        warn(f"{type(e).__name__}: {e}".replace(key, "***")[:300])
+        sys.exit(1)
     table.sort_values(["city", "station"]).to_csv(OUT, index=False)
     print(len(table), "stations with a current AQI")

@@ -1,0 +1,228 @@
+{
+  "weather": true,
+  "columns": [
+    "lag0",
+    "lag1",
+    "lag2",
+    "lag6",
+    "mean3",
+    "mean7",
+    "mean14",
+    "anom",
+    "pm10",
+    "city_now",
+    "state_now",
+    "city_gap",
+    "sin",
+    "cos",
+    "dow",
+    "now_temp",
+    "now_rh",
+    "now_wind",
+    "now_u",
+    "now_v",
+    "now_rain",
+    "now_blh",
+    "tgt_temp",
+    "tgt_rh",
+    "tgt_wind",
+    "tgt_u",
+    "tgt_v",
+    "tgt_rain",
+    "tgt_blh"
+  ],
+  "results": {
+    "day+1": {
+      "n_train": 19985,
+      "n_test": 59811,
+      "alert_threshold": 87.8000000000004,
+      "interval": [
+        -0.32264974303592536,
+        0.3134382658795639
+      ],
+      "interval_coverage": 0.8006721171690826,
+      "val_alert": {
+        "mae": 11.668022689688891,
+        "rmse": 22.0468465992138,
+        "category_acc": 0.7288332054887923,
+        "recall": 0.8161168816345166,
+        "precision": 0.8481613285883749,
+        "onset_recall": 0.1655258245177349,
+        "onset_precision": 0.5495867768595041
+      },
+      "model": {
+        "mae": 10.923622840647083,
+        "rmse": 19.168518618421057,
+        "category_acc": 0.7286619518148836,
+        "recall": 0.7733557773235542,
+        "precision": 0.8264165488886034,
+        "onset_recall": 0.1789587852494577,
+        "onset_precision": 0.6693711967545639
+      },
+      "model_alert": {
+        "mae": 10.923622840647083,
+        "rmse": 19.168518618421057,
+        "category_acc": 0.7286619518148836,
+        "recall": 0.798965973307683,
+        "precision": 0.8067257496661406,
+        "onset_recall": 0.23535791757049893,
+        "onset_precision": 0.6164772727272727
+      },
+      "persistence": {
+        "mae": 12.234364414572571,
+        "rmse": 22.137170193511395,
+        "category_acc": 0.7081138920934277,
+        "recall": 0.7782854394613442,
+        "precision": 0.7798795180722892,
+        "onset_recall": 0.0,
+        "onset_precision": 0.0
+      },
+      "persistence_alert": {
+        "mae": 12.234364414572571,
+        "rmse": 22.137170193511395,
+        "category_acc": 0.7081138920934277,
+        "recall": 0.7806901526992907,
+        "precision": 0.778070701018574,
+        "onset_recall": 0.010845986984815618,
+        "onset_precision": 0.4444444444444444
+      },
+      "mean7": {
+        "mae": 14.858022007418606,
+        "rmse": 25.8017009138319,
+        "category_acc": 0.6489943321462607,
+        "recall": 0.750631237224961,
+        "precision": 0.7485611510791367,
+        "onset_recall": 0.35954446854663774,
+        "onset_precision": 0.37018425460636517
+      }
+    },
+    "day+2": {
+      "n_train": 19739,
+      "n_test": 59349,
+      "alert_threshold": 84.00000000000034,
+      "interval": [
+        -0.4023129080462264,
+        0.397454411390646
+      ],
+      "interval_coverage": 0.7931894387437025,
+      "val_alert": {
+        "mae": 14.53928546197089,
+        "rmse": 27.113276917711378,
+        "category_acc": 0.6691532881845371,
+        "recall": 0.7701520036849379,
+        "precision": 0.8011499760421658,
+        "onset_recall": 0.2556529764651592,
+        "onset_precision": 0.5607287449392713
+      },
+      "model": {
+        "mae": 14.146752410230022,
+        "rmse": 24.447016991369885,
+        "category_acc": 0.6611231865743314,
+        "recall": 0.6845995395613717,
+        "precision": 0.7900992868130331,
+        "onset_recall": 0.20879572544184136,
+        "onset_precision": 0.6675427069645203
+      },
+      "model_alert": {
+        "mae": 14.146752410230022,
+        "rmse": 24.447016991369885,
+        "category_acc": 0.6611231865743314,
+        "recall": 0.7542711741185023,
+        "precision": 0.7400142653352354,
+        "onset_recall": 0.3214138923140156,
+        "onset_precision": 0.5666666666666667
+      },
+      "persistence": {
+        "mae": 16.206307098687425,
+        "rmse": 28.21676195417697,
+        "category_acc": 0.6323105696810393,
+        "recall": 0.7051981097782625,
+        "precision": 0.7066537153958232,
+        "onset_recall": 0.0,
+        "onset_precision": 0.0
+      },
+      "persistence_alert": {
+        "mae": 16.206307098687425,
+        "rmse": 28.21676195417697,
+        "category_acc": 0.6323105696810393,
+        "recall": 0.7222828062522719,
+        "precision": 0.6903300521134916,
+        "onset_recall": 0.05795314426633785,
+        "onset_precision": 0.3533834586466165
+      },
+      "mean7": {
+        "mae": 16.272869311794878,
+        "rmse": 28.027660452180022,
+        "category_acc": 0.6243239144720214,
+        "recall": 0.7268871925360475,
+        "precision": 0.724429416737109,
+        "onset_recall": 0.3621043978627209,
+        "onset_precision": 0.4935574229691877
+      }
+    },
+    "day+3": {
+      "n_train": 19533,
+      "n_test": 59003,
+      "alert_threshold": 80.40000000000029,
+      "interval": [
+        -0.43291421178827116,
+        0.42444712962675313
+      ],
+      "interval_coverage": 0.7825703777774011,
+      "val_alert": {
+        "mae": 15.580901300203664,
+        "rmse": 28.91444576011021,
+        "category_acc": 0.6430461171344088,
+        "recall": 0.7637292464878672,
+        "precision": 0.7750677506775068,
+        "onset_recall": 0.304754164973588,
+        "onset_precision": 0.5712109672505712
+      },
+      "model": {
+        "mae": 15.647037842270556,
+        "rmse": 27.051588443230667,
+        "category_acc": 0.6300018643119841,
+        "recall": 0.6356077280508682,
+        "precision": 0.778376759508835,
+        "onset_recall": 0.21550387596899226,
+        "onset_precision": 0.6714975845410628
+      },
+      "model_alert": {
+        "mae": 15.647037842270556,
+        "rmse": 27.051588443230667,
+        "category_acc": 0.6300018643119841,
+        "recall": 0.7510393739300563,
+        "precision": 0.7015419760137065,
+        "onset_recall": 0.37131782945736436,
+        "onset_precision": 0.5301604869950194
+      },
+      "persistence": {
+        "mae": 18.086835245665476,
+        "rmse": 30.88984135165755,
+        "category_acc": 0.5950205921732793,
+        "recall": 0.6845194424064563,
+        "precision": 0.6820175438596491,
+        "onset_recall": 0.0,
+        "onset_precision": 0.0
+      },
+      "persistence_alert": {
+        "mae": 18.086835245665476,
+        "rmse": 30.88984135165755,
+        "category_acc": 0.5950205921732793,
+        "recall": 0.7001711910002446,
+        "precision": 0.6652724526548158,
+        "onset_recall": 0.04961240310077519,
+        "onset_precision": 0.3208020050125313
+      },
+      "mean7": {
+        "mae": 17.22004963105185,
+        "rmse": 29.625371932235854,
+        "category_acc": 0.6100706743724895,
+        "recall": 0.7154561017363659,
+        "precision": 0.7100728155339806,
+        "onset_recall": 0.3511627906976744,
+        "onset_precision": 0.5127334465195246
+      }
+    }
+  }
+}

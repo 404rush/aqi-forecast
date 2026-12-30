@@ -117,7 +117,7 @@ at 12:00, so they are read as IST.
     python train.py
     python live.py --offline --city Delhi --allow-stale
     export OPENAQ_API_KEY=... ; python live.py --city Delhi
-    python weather.py ; python train.py --weather ; python live.py --city Delhi --weather
+    python weather.py ; python train.py --weather   # live.py uses models/weather by itself
 
 2026 test, no weather. Warning threshold picked on 2025.
 
@@ -127,12 +127,31 @@ at 12:00, so they are read as IST.
 | day+2 | 11.8 / 13.3 | 0.67 / 0.65 | 0.67 / 0.58 | 25% (48%) / 11% (31%) / 28% (40%) |
 | day+3 | 12.8 / 14.9 | 0.63 / 0.64 | 0.61 / 0.57 | 23% (51%) / 5% (31%) / 26% (42%) |
 
+## Weather in 21 cities
+From the `weather-experiment` workflow: base and weather models on identical rows.
+
+| Horizon | MAE without / with, 2025 | Onset recall, 2025 | MAE without / with, 2026 | Onset recall, 2026 |
+|---|---|---|---|---|
+| day+1 | 12.19 / 11.67 | 12% / 17% | 11.76 / 10.92 | 16% / 24% |
+| day+2 | 15.90 / 14.54 | 17% / 26% | 15.12 / 14.15 | 25% / 32% |
+| day+3 | 17.24 / 15.58 | 14% / 30% | 16.49 / 15.65 | 22% / 37% |
+
+Weather was adopted on the 2025 columns. The test used short-lead weather forecasts, so live gain is
+probably smaller. `live.py` also saves the no-weather forecast (`pm25_base`) to measure this.
+
+## Forecast log and scoring
+Each run adds its forecast to the `forecast-log` branch. Score it when CPCB publishes later values:
+
+    git clone -b forecast-log https://github.com/404rush/aqi-forecast ../forecast-log
+    python score.py ../forecast-log/log
+
 ## Limits and future work
 - The saved models, including the live PM2.5 ones, learn only from targets before 2025. 2025 sets
   early stopping, thresholds and ranges. They are not refitted on newer data.
 - No live AQI. It needs hourly OpenAQ data for seven pollutants with checked units.
 - Offline output is a demo because the data is old.
-- weather.py and the OpenAQ calls were not run against the real APIs.
+- The live forecast uses OpenAQ, but all tests use CPCB data. Accuracy on the live feed is not yet
+  measured.
 - CPCB and OpenAQ parity is untested.
 - Satellite AOD, fires and static map layers are not used.
 

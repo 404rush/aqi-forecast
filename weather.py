@@ -51,7 +51,7 @@ def fetch(pairs, url, **params):
     return pd.concat(out, ignore_index=True)
 
 def live(pairs):
-    return fetch(pairs, "https://api.open-meteo.com/v1/forecast", past_days=2, forecast_days=5)
+    return fetch(pairs, "https://api.open-meteo.com/v1/forecast", past_days=7, forecast_days=5)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

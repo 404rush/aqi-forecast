@@ -28,8 +28,20 @@ jobs:
           path: |
             reports/forecast.csv
             reports/current_aqi.csv
+            reports/coverage.json
           retention-days: 90
       - run: python site.py
       - uses: actions/upload-pages-artifact@v3
         with: {path: _site}
       - uses: actions/deploy-pages@v4
+
+  log:                      # keeps every forecast for good, on its own branch
+    needs: deploy
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: "forecast-${{ github.run_id }}", path: /tmp/fc}
+      - run: bash log_forecast.sh /tmp/fc

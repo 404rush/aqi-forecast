@@ -82,6 +82,11 @@ def frame(d, h, weather=None):
             x = x.merge(w, on=["city", "state", key], how="left", validate="m:1")
     return x
 
+# the cities the weather models were trained and tested on (see .github/workflows/weather.yml)
+WEATHER_CITIES = ["Delhi", "Mumbai", "Kolkata", "Chennai", "Bengaluru", "Hyderabad", "Pune",
+                  "Ahmedabad", "Lucknow", "Patna", "Kanpur", "Jaipur", "Gurugram", "Noida",
+                  "Ghaziabad", "Faridabad", "Chandigarh", "Amritsar", "Ludhiana", "Agra", "Varanasi"]
+
 WX_REQUIRED = ["now_wind", "tgt_wind", "now_blh", "tgt_blh"]
 
 BASE = ["lag0", "lag1", "lag2", "lag6", "mean3", "mean7", "mean14", "anom", "pm10",
